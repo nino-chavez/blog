@@ -37,4 +37,12 @@ Original British narrator (Signal Dispatch - British Narrator), Eleven v3 at nat
 
 ## Publication receipt
 
-Recorded after deployment.
+Published on November 28, 2026 with Nino's explicit authorization.
+
+- Blog: https://ninochavez.co/blog/ai-needs-a-downtime-plan
+- Publication PR: https://github.com/nino-chavez/blog/pull/118; merge `15a8a54755841ab9f73839e49234a8f39b81db7d`. CI passed; post-commit review returned `VERDICT: PASS` for the publication commit `37a21e1`.
+- Cloudflare Pages production deployment `4cf9ed0e-07f4-4a67-8e50-8c3403e2530e`; its GitHub check completed successfully at 2026-11-28T20:16:23Z. The public page returned HTTP 200 with one Listen player and the disclosure "Original British narrator", and without a noindex tag.
+- `npm run listen:check-live` passed for all five approved recordings. For this essay it confirmed the exact approved bytes (`f9bdf6ff3d72…`), HEAD, initial, middle and suffix byte ranges, and rejection of an unsatisfiable range.
+- A dedicated headless Chromium check of the live article (muted) confirmed playback advanced, pause held, seeking to 2:00 succeeded, and playback resumed past that point with no media error. Reported duration was 858.13 seconds. The player was returned to the start and left paused.
+- Receipts and the private narration review (scripts, unprocessed take, cached chunks, manifest, transcript comparison) are retained locally under `.artifacts/listen/2026-11-28-ai-downtime-plan/`. Only the approved finished MP3 is public.
+- No LinkedIn, Substack or other distribution was performed.
