@@ -1,18 +1,20 @@
-About one in twelve men has a color vision deficiency. According to the National Eye Institute, many of them don't know it, because from the inside nothing looks missing.
+In September an AI agent sent me a report that was careful, well sourced, and accurate.
 
-Judgment about work can fail the same way, and AI makes that failure harder to see.
+It didn't answer my question.
 
-Making something and telling whether it is good are two separate abilities. AI now gives away the making to almost anyone. So it helps the people who could already tell, and it fools the people who can't.
+I had asked it to audit an app I'm building. Nothing in the report looked wrong, and I caught the miss only because I knew what I had asked. The report gave no warning. That's how a person gets fooled.
 
-An experiment with 758 consultants at Boston Consulting Group shows how a person gets fooled. One task was chosen because the AI model could not do it well. Consultants working without AI got that task right about 84.5% of the time. The two groups using AI got it right 60% and 70.6% of the time. Graders who were not told the correct answer scored the AI-assisted answers higher on clarity, persuasiveness, and coherence, whether they were right or wrong.
+Making something and telling whether it's good are two separate abilities. AI now lets almost anyone do the making. So it helps the people who could already tell, and it fools the people who can't.
 
-Tone deafness sounds like the same kind of limit, and for many people who claim it, it isn't one. In one study, nearly 17% of more than 2,000 first-year university students called themselves tone deaf. In two experiments, 10 to 15% of participants sang off by at least a semitone, the distance between neighboring piano keys. Those same people could tell two pitches apart as accurately as the good singers. They could hear the note and couldn't sing it. For that person AI should be a gift, because the tool supplies the voice and they can already hear whether it is in tune.
+Think about color blindness. About one in twelve men is color blind, and many of them don't know it. From the inside, nothing looks missing. Judgment about work can fail the same way.
 
-Both parts of my claim are weaker than they sound. The claim that AI fools people who can't tell rests on one task in one experiment, so it is a bet, not a finding. None of the studies I cite tests whether AI helps people who can already tell, and I have one case of my own. The case is the essay itself: an AI agent drafted it under my direction, and I pushed back nine times.
+Tone deafness sounds like the same thing, but for many people who claim it, it isn't. They may have no trouble hearing music. They just can't sing. For someone like that, AI should be a gift.
 
-For any piece of AI-assisted work, I would first ask whether the person could judge the result without the tool.
+Fair warning: when I say AI fools people who can't tell, that's a bet, not a finding. It rests on one task in one experiment. No study I cite tests whether AI helps people who can already tell. I have one case of my own.
 
-The full essay, "AI Raised What People Can Make, Not What They Can Tell Apart," is linked below.
+When someone uses AI for work, the first thing I'd ask is whether they could tell if it's good without it.
+
+The essay covers the experiment behind this and what I'd do when someone can't tell. It's linked below.
 
 --- first-comment ---
 https://ninochavez.co/blog/what-people-can-tell-apart
