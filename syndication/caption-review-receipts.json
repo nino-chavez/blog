@@ -231,6 +231,17 @@
         "readerContract": "08ae6e7e90333026b35034d503645644865e5be150413474f83129036f2ecd81",
         "referenceCaption": "3c60871667ef875c585d2ad568c2c91d875563b0e529a421e62d28e9ef429846"
       }
+    },
+    "blog/what-people-can-tell-apart": {
+      "reviewedAt": "2026-11-28T18:26:35.208Z",
+      "reviewedBy": "Nino approved the wording in chat on 2026-11-28 (\"Approve it\"); Claude Fable 5.2 matched each sentence the fidelity gate flagged to a line in the essay and checked the voice guide, reader contract and reference caption",
+      "hashes": {
+        "caption": "4eae5b5bc598ea61c2c398944b62ec35a25990bde5024609b07ed83c8e10e0b3",
+        "source": "4278fbab8ae807acb889f6a811cf6afa2349a321e7bcdc52618944bcd3ed2b83",
+        "voiceGuide": "009458279b9e0b6c3390bf69cb4b39afebf4c6a79ac34a64d89b091070524823",
+        "readerContract": "08ae6e7e90333026b35034d503645644865e5be150413474f83129036f2ecd81",
+        "referenceCaption": "3c60871667ef875c585d2ad568c2c91d875563b0e529a421e62d28e9ef429846"
+      }
     }
   }
 }

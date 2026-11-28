@@ -41,6 +41,22 @@ the next run; nothing needs registering.
 has to stand alone in the feed — a reader who never clicks should still get a
 complete thought. Check the mode in `queue.json`.
 
+**When the brief says casual, use weekend language.** On 2026-11-28 Nino asked
+for a caption to be "shorter and more casual" and pointed at *Weekend Language*
+by Andy Craig and Dave Yewman (2013). The authors describe it on their own sites
+(elevatorspeech.com, dashconsultinginc.com): "on the weekends our speech is
+conversational, simple, clear, and interesting. We speak in examples, anecdotes,
+and analogies." What it replaces: "feature lists and ten-point plans, 'high
+level' terms and nonsense." In a caption that means four things. Open with one
+true story from the piece, told in the order it happened. Keep the piece's own
+analogy. Cut a run of figures down to the one a person would repeat. Swap a word
+nobody says out loud for the everyday one, but only when the cited source treats
+the two as the same thing. Casual does not loosen the two rules below: each
+sentence keeps the subject and the strength its source gives it, and the
+fidelity gate still runs. The caption that prompted this went from 377 words to
+249 and from a 16-word median sentence to 9
+(`captions/linkedin/blog--what-people-can-tell-apart.md`).
+
 **Two rules that matter more than the rest**
 
 Never invent a person, conversation, event, or internal admission. Self-
