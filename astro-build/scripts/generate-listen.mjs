@@ -20,6 +20,11 @@ const speed = Number(values.speed);
 if (!Number.isFinite(speed) || speed < 0.7 || speed > 1.2) throw new Error('Speed must be between 0.7 and 1.2.');
 const modelId = values['model-id'];
 if (!['eleven_multilingual_v2', 'eleven_v3'].includes(modelId)) throw new Error('Unsupported narration model.');
+// Eleven v3 accepts a speed value and ignores it (measured 2026-11-28: speed 1.15 read at
+// 136 words a minute, the same as speed 1). Speed 1 stays in v3 settings so cache fingerprints hold.
+if (modelId === 'eleven_v3' && speed !== 1) {
+  throw new Error('Eleven v3 does not apply --speed. Generate at speed 1, then set pace with npm run listen:finish -- --wpm <words a minute>.');
+}
 const manifest = readManifest();
 if (manifest.voiceSelection?.voiceId !== voiceId) throw new Error('Voice ID must match the reviewed narrator selection.');
 const settings = {
