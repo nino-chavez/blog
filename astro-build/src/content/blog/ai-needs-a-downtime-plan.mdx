@@ -1,0 +1,122 @@
+---
+title: "AI Needs a Downtime Plan, and the Outage Is the Easy Part"
+status: "published"
+publishedAt: "2026-11-28T20:11:44.000Z"
+author: "Nino Chavez"
+excerpt: "AI is infrastructure for the people and agents that run on it, so it needs the downtime plan every phone line and server already has. My own agents' logs say that plan has to cover more than outages: the account, the model itself, and the people who would do the work by hand."
+takeaway: "For each workflow that runs on AI, write down what people and agents do when access stops for a day, then switch it off once to test it."
+category: "AI & Automation"
+featureImage: "/images/generated/ai-needs-a-downtime-plan.webp"
+tags: ["agentic-systems", "architecture"]
+featured: false
+audio:
+  status: "approved"
+  src: "/blog/audio/ai-needs-a-downtime-plan-f9bdf6ff3d72.mp3"
+  durationSeconds: 858.127
+  narrator: "Original British narrator"
+  sha256: "f9bdf6ff3d721d5c6b132958e53e23fe3cb9783e20780e29178cdc4f8af3b729"
+  sourceSha256: "300cdbe61369ccf47cc69e3b35c0f2339d583e9d74faf3876989115e7173f7b5"
+---
+
+On August 23, an AI agent of mine had split a job across 120 helper agents, and all 120 stopped. Half of them stopped within the same 24 seconds, and the last one about an hour later. None of them had hit an outage. All 120 had run into the same usage limit on my account.
+
+AI is now infrastructure for the people and agents that run on it, and infrastructure needs a plan for the day it stops. A business already has that plan for a dead server or a cut phone line. The plan for AI has to cover more than the outage. It also has to cover the account and its limits, a model that gets retired or quietly gets worse, and the people who would do the work by hand. The smallest useful version is one page per workflow that says what happens when access stops for a day, and one drill that tests it.
+
+---
+
+## The June 2025 Question Has a New Answer
+
+In June 2025 I proposed a [Lost-Phone Test for AI](https://ninochavez.co/blog/the-lost-phone-test-for-ai-could-your-org-still-function-tomorrow): turn one AI tool off for 48 hours and see what breaks. If nothing broke, I argued, the tool was an optional accessory and not yet part of how the work got done. One of that test's five questions was about fallbacks. If the bot dies at 4 p.m., is there a paper-map equivalent?
+
+For heavy users, the answer to "would anyone notice?" is now yes. On Thursday, September 3, 2026, ChatGPT, Claude and Grok went down within hours of each other. [CIO reported](https://www.cio.com/article/4218403/chatgpt-claude-and-grok-all-went-down-at-once-enterprises-need-a-backup-plan-2.html) about two hours of trouble for ChatGPT, about four for Claude and about three and a half for Grok. No shared cause was confirmed. My own agents logged five "overloaded" errors from their provider inside the window CIO gives for one of the three. That's a small sample, and it lines up.
+
+Bad days are also getting more frequent. Ookla counted the days when outage reports for a major AI service on Downdetector, a site where users report outages, ran at more than ten times the normal volume. There were 6 such days in the first quarter of 2025 and 51 in the first quarter of 2026 ([Broadband Breakfast](https://broadbandbreakfast.com/ookla-ai-outages-are-becoming-a-business-reliability-problem/)). These are user reports, not confirmed downtime. Ookla's lead analyst, Luke Kehoe, said the pattern makes AI a deeper single point of failure than the cloud alone.
+
+This is about the teams and agents that already run on AI. That's still a minority of workers, as the objections near the end show.
+
+---
+
+## The Account Stopped My Agents More Often Than Outages Did
+
+My point of view started from the outage: if AI goes down, something has to be in place. The logs from my own agents, July through November 2026, point somewhere else.
+
+In those five months, errors on the provider's side, meaning a service that was overloaded or failing, hit 8 sessions. A session is one run of an agent. Running out of usage credits or hitting a usage limit hit 68 sessions and 122 helper agents. Those stops came in clusters: 60 of the credit failures fell between September 11 and 16, and 120 of the helpers stopped on August 23.
+
+A third kind of account error was bigger still. A sign-in that expired and couldn't be refreshed hit 207 sessions, 43 of them on October 16 alone. That error may come from the agent app rather than the provider, so I've kept it out of the comparison.
+
+These counts come from one machine over five months. A session count isn't a count of lost hours, and a cluster isn't a rate. The app also retries "overloaded" errors before it gives up, so the 8 count only the provider errors that outlasted the retries. Even so, for my agents, the stops that got through came from the account far more often than from the provider. The phone-line comparison still holds, but the line got cut off at the account, not at the cable.
+
+---
+
+## Where the Server Comparison Breaks
+
+The familiar picture of a server failure is simple: you notice it, you restore it or switch to a copy, and the copy does the same job. Real failures are messier than that, but AI breaks the picture in three specific places.
+
+**It can get worse without going down.** Ordinary services have partial failures too. With AI, a worse answer looks like a normal one. Between August and early September 2025, three bugs degraded answers from Claude, Anthropic's model, according to [Anthropic's postmortem](https://www.anthropic.com/research/a-postmortem-of-three-recent-issues). One of them sent some requests to servers set up for a different configuration. It hit 0.8% of Claude Sonnet 4 requests at first and 16% in the worst hour, and about 30% of Claude Code users had at least one message misrouted. Every request still came back with an answer. Anthropic wrote that its own evaluations didn't catch what users were reporting. A status page measures whether the service answers. It doesn't measure whether the answers got worse.
+
+**The model can be taken away on a schedule.** [Anthropic promises](https://platform.claude.com/docs/en/about-claude/model-deprecations) at least 60 days' notice before it retires a model, and requests to a retired model fail. Claude Sonnet 4.5 was scheduled to retire from Anthropic's own platform on November 30, 2026. Any workflow still calling it after that date gets an error instead of an answer. [OpenAI promises](https://developers.openai.com/api/docs/deprecations) at least six months' notice for its general models. In August 2025, OpenAI removed its older models from ChatGPT when it launched GPT-5. Sam Altman then said that removing them so suddenly had been a mistake, and GPT-4o came back ([The Register](https://www.theregister.com/software/2025/08/11/deprecating-old-models-you-depend-on-a-mistake-altman/1439819)). Hosted software gets retired too. What makes a model retirement harder is the next break: the replacement does the work differently.
+
+**The backup is a different worker, not a spare copy.** When Rogers went down in Canada in July 2022, people were [without service for more than 15 hours](https://www.canada.ca/en/innovation-science-economic-development/news/2022/09/statement-from-minister-champagne-on-canadas-telecommunications-reliability-agenda-following-rogers-outage-on-july-8-2022.html), and the outage [blocked access to 911](https://www.canada.ca/en/radio-television-telecommunications/news/2022/07/statement-by-ian-scott-chairperson-and-ceo-of-the-crtc-regarding-rogers-outage.html). Canada's industry minister then gave the big carriers 60 days to sign a formal agreement on emergency roaming and mutual help. Emergency roaming works because a phone can place the same call over another carrier's network.
+
+A second AI provider can't take over the work like that. [OpenAI's own prompting guide](https://developers.openai.com/api/docs/guides/prompt-engineering) warns that even different snapshots of one model family can give different results. The same model on another cloud is closer to a true spare. [Claude is offered](https://platform.claude.com/docs/en/about-claude/models/overview) through AWS, Google Cloud and Microsoft. [Each of those versions lacks some features](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock) of Anthropic's own API, such as some server-side tools and file uploads. [Forrester's analysts](https://www.forrester.com/blogs/the-triple-ai-outage-is-a-wake-up-call-for-enterprises/) made one more point after the September outage. Providers that look separate can share the same cloud regions, networks and compute partners underneath.
+
+---
+
+## Phones and Hospitals Already Wrote This Plan
+
+Other infrastructure plans for its own failure in ordinary, specific ways.
+
+**Home phones.** Since 2016, [US carriers have had to offer](https://www.govinfo.gov/content/pkg/FR-2015-10-16/pdf/2015-24845.pdf) customers whose home phone service doesn't draw power from the line a backup battery option. It had to cover 8 hours at first and 24 hours from 2019.
+
+**Hospitals.** [Federal guidance for electronic health records](https://healthit.gov/wp-content/uploads/2025/06/SAFER-Guide-2.-Contingency-Planning-Final.pdf) calls for several things. Each care area keeps paper forms for at least 8 hours. A read-only copy of the records is updated about hourly. An unannounced downtime drill runs at least once a year. And the hospital has a way to communicate that doesn't run on the failed system.
+
+**Servers.** [NIST's contingency planning guide](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf) asks a business to decide two things. How long can a process be down before the harm is unacceptable? How much data can it afford to lose?
+
+**Pilots.** In 2013 [the FAA urged airlines](https://avweb.com/news/faa-urges-maintenance-of-manual-flight-skills/) to build in chances for pilots to fly by hand. [An FAA advisory committee](https://www.faasafety.gov/files/events/SO/SO15/2025/SO15138466/ManualFlightOps-FAA.pdf) later cited a finding that too little practice had contributed to weaker manual flying skills.
+
+Regulators have started treating the clouds under AI this way. The [EU](https://www.esma.europa.eu/sites/default/files/2025-11/List_of_designated_CTPPs.pdf) and [UK](https://www.legislation.gov.uk/uksi/2026/777/pdfs/uksi_20260777_en.pdf) now oversee AWS, Google Cloud and Microsoft directly as critical suppliers to banks. No AI lab is on either list. The clouds are supervised as critical suppliers. The AI labs are not.
+
+---
+
+## The Last Fallback Is a Person Who Remembers How
+
+Two of those plans end with a person doing the work by hand: a nurse with a paper form, a pilot flying without the autopilot. That person has to still know how.
+
+In July 2024, a faulty CrowdStrike update disrupted computers worldwide, including at hospitals. Two years later, Mass General Brigham's chief preparedness and continuity officer, Paul Biddinger, estimated that "maybe half of our workforce … has never really worked on paper" ([Healthcare Brew](https://www.healthcare-brew.com/stories/checking-in-on-mass-general-brigham-two-years-after-the-crowdstrike-outage)). The hospital system has since redesigned its paper forms. It also set up computers in each clinical area that periodically copy critical records and order sets to their own drives.
+
+The research on AI and skill points the same way, though each study has real limits. In [a 2025 study at four Polish centers](https://wrap.warwick.ac.uk/id/eprint/191005/), the share of colonoscopies done without AI that found a precancerous growth fell from 28.4% to 22.4% after the centers adopted AI. That study is observational and compares two three-month windows, so it doesn't prove that the AI caused the drop. In [a randomized trial run by Anthropic](https://www.anthropic.com/research/AI-assistance-coding-skills), 52 engineers learned a new programming library. On the quiz afterward, those who had used AI scored 50% and those who hadn't scored 67%. That trial measured learning a new skill, not losing an old one.
+
+The FAA's answer for pilots was practice: fly by hand often enough that the skill is there when the automation isn't.
+
+---
+
+## What a Downtime Plan for AI Would Contain
+
+The smallest version is one page for each workflow that runs on AI, saying what people and agents do when access stops for a day, and one drill that switches the AI off to see whether the page holds. For a team, I'd fill that page from the precedents above.
+
+1. **How long the workflow can be down, and who would notice first.** This is NIST's question. For an agent that runs unattended, the honest answer to "who would notice" may be nobody.
+2. **A second route to the same model, with its gaps written down.** That means the same model on another cloud, plus a list of what that version can't do.
+3. **A manual path that lasts a working day.** Hospitals plan for eight hours of paper forms, and a working day is a similar span.
+4. **Agents that stop cleanly.** Each agent saves its progress, retries a set number of times, and puts anything that changes records into a queue a person will see. The limit has to be set on purpose: [Temporal](https://docs.temporal.io/ai/cookbook/hello-world-openai-responses-python), a common tool for running long jobs, retries without limit by default.
+5. **Alerts on the account and the answers, not only uptime.** Credits, limits and sign-in belong on the same screen as the status page. So does a sample of answer quality.
+6. **The drill.** The hospital guidance asks for an unannounced drill once a year, and Forrester recommends simulating the loss of critical models. The Lost-Phone Test was the same drill.
+
+---
+
+## The Case for Not Bothering
+
+The strongest objection is that AI outages are short. [OpenAI's status page](https://status.openai.com/) showed 99.97% uptime for its API from August to November 2026. Most incidents on [Anthropic's status page](https://status.claude.com/) from November 14 to 27 lasted between 15 and 89 minutes. A person can wait out an hour.
+
+An unattended agent doesn't wait. It fails, retries or skips the job, and nobody may be watching. [A developer's write-up](https://dev.to/its-tahir/claude-went-down-twice-on-13-november-what-broke-what-kept-working-and-what-to-do-next-time-5gll) of Claude's two outages on November 13, drawn from Anthropic's status updates, reported that scheduled tasks ran more than two hours late and some were skipped. My 120 helpers on August 23 hit a usage limit rather than an outage, but they behaved the same way. They stopped.
+
+The second objection is that most work doesn't run on AI yet, and that's true. In [Gallup's figures for August 2026](https://www.gallup.com/699797/indicator-artificial-intelligence.aspx), 16% of US employees used AI daily, though the share was 44% in technology and 29% in finance. [The Census Bureau](https://www.census.gov/library/stories/2026/05/ai-use-businesses.html) put AI use at 19.8% of US businesses as of early May 2026. The plan matters to the teams that already depend on AI, and today those teams are concentrated in technology and finance.
+
+The third objection is that a gateway, software that routes requests between providers, solves the problem. A gateway helps, and gateway makers document its limits. [LiteLLM's documentation](https://docs.litellm.ai/docs/proxy/reliability) describes its timeouts as per-attempt budgets rather than a total deadline. It also warns not to assume a fallback can restart a response the client has already started reading. Forrester's verdict on the September outage was that routing alone isn't enough, because a different model brings different quality, security, data handling and cost.
+
+---
+
+## What My Logs Can't Show
+
+My logs show when my agents stopped. They don't show how much work was lost, or what a person would have done instead. I found no survey of what workers actually do when their AI tool goes away. [The closest study](https://arxiv.org/abs/2603.26099) followed 10 frequent users for four days.
+
+The test from June 2025 still works: switch the AI off and watch what breaks. For my agents, something now does.
