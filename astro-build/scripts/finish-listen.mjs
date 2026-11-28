@@ -184,9 +184,9 @@ export function finishEssay(essay, { directory = REVIEW_DIR, targetWpm = TARGET_
       '-c:a', 'libmp3lame', '-b:a', '192k', '-ar', String(targets.sampleRate), '-ac', '1', '-write_xing', '1', '-f', 'mp3', temporary]);
     const measured = measure(temporary);
     const { wordsPerMinute } = assertFinished(measured, { words, targetWpm, targets });
+    if (sha256(readFileSync(raw)) !== rawHash) throw new Error(`${essay.slug}: raw take changed during finishing.`);
     renameSync(temporary, destination);
     const bytes = readFileSync(destination);
-    if (sha256(readFileSync(raw)) !== rawHash) throw new Error(`${essay.slug}: raw take changed during finishing.`);
     Object.assign(essay, {
       audioFile: finalName, durationSeconds: round(measured.durationSeconds, 3), sha256: sha256(bytes),
       postProcessing: {
