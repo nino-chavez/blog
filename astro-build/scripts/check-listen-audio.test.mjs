@@ -57,6 +57,14 @@ test('invalid generation speed is rejected before reading review files or callin
       '--voice-id', 'test', '--speed', speed], { stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000 }), /Speed must be between 0.7 and 1.2/);
   }
 });
+test('a non-default speed on Eleven v3 stops before reading review files or calling ElevenLabs', () => {
+  const script = new URL('./generate-listen.mjs', import.meta.url).pathname;
+  const run = (...args) => execFileSync(process.execPath, [script, '--voice-id', 'test', ...args], { stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000 });
+  for (const speed of ['1.15', '0.9']) assert.throws(() => run('--speed', speed), /Eleven v3 does not apply --speed.*listen:finish/s);
+  // Multilingual v2 still honours speed: it passes the guard and fails later, on review state.
+  assert.throws(() => run('--model-id', 'eleven_multilingual_v2', '--speed', '1.1'),
+    (error) => !/does not apply --speed|Speed must be|Unsupported|Unknown option/.test(String(error.stderr)));
+});
 test('chunking preserves paragraph order and text', () => {
   const text = 'First paragraph.\n\nSecond paragraph.\n\nThird paragraph.';
   const chunks = splitScript(text, 35);
