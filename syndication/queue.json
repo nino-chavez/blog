@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-10-19",
+ "generatedAt": "2026-11-28",
  "linkedinHistory": "harvested from the activity feed (115 link-shares read)",
  "cadence": {
   "linkedin": {
@@ -31,107 +31,28 @@
  "summary": {
   "linkedin": {
    "posted": 67,
-   "queued": 4,
-   "skipped": 275,
+   "queued": 5,
+   "skipped": 276,
    "firstSlot": "2026-10-11",
-   "lastSlot": "2026-11-01"
+   "lastSlot": "2026-12-01"
   },
   "substack": {
    "posted": 293,
-   "queued": 5,
+   "queued": 6,
+   "backfill": 2,
    "skipped": 47,
    "firstSlot": "2026-10-11",
-   "lastSlot": "2026-11-13"
+   "lastSlot": "2026-11-30"
   },
   "devto": {
    "posted": 2,
    "queued": 0,
-   "skipped": 344,
+   "skipped": 346,
    "firstSlot": null,
    "lastSlot": null
   }
  },
  "items": [
-  {
-   "id": "blog/because-i-can-is-only-half-the-answer",
-   "title": "Because I Can Is Only Half the Answer",
-   "url": "https://ninochavez.co/blog/because-i-can-is-only-half-the-answer",
-   "publishedAt": "2026-10-27",
-   "collection": "blog",
-   "words": 695,
-   "cluster": "because-i-can-is-only-half-the-answer",
-   "tier": 3,
-   "routes": {
-    "substack": {
-     "mode": "full",
-     "state": "eligible",
-     "postedAt": null,
-     "scheduledFor": null,
-     "url": null
-    },
-    "linkedin": {
-     "mode": "skip",
-     "state": "skip-manual",
-     "reason": "Nino explicitly requested publication on Signal Dispatch without another LinkedIn post. The related LinkedIn post already exists: https://www.linkedin.com/feed/update/urn:li:activity:7521057266167357441/",
-     "postedAt": null,
-     "scheduledFor": null,
-     "url": null
-    },
-    "devto": {
-     "mode": "skip",
-     "state": "skip",
-     "postedAt": null,
-     "scheduledFor": null,
-     "url": null
-    }
-   }
-  },
-  {
-   "id": "blog/the-rules-of-the-road-still-apply",
-   "title": "The Rules of the Road Still Apply",
-   "url": "https://ninochavez.co/blog/the-rules-of-the-road-still-apply",
-   "publishedAt": "2026-10-21",
-   "collection": "blog",
-   "words": 1428,
-   "pitch": "AI gives people new capabilities, but deciding who can be trusted to use them is a familiar problem. Authority should follow demonstrated competence, under rules that bind users and builders alike.",
-   "cluster": "the-rules-of-the-road-still-apply",
-   "tier": 2,
-   "routes": {
-    "substack": {
-     "mode": "full",
-     "state": "posted",
-     "postedAt": "2026-10-21",
-     "scheduledFor": "2026-10-21",
-     "url": "https://signaldispatch.substack.com/p/the-rules-of-the-road-still-apply",
-     "postId": 221514293,
-     "sendEmail": true,
-     "audience": "everyone",
-     "verifiedAt": "2026-10-21",
-     "verification": "Published confirmation for post 221514293; live public page contains all 39 source text blocks and all five citation links. Delivery was checked, scheduling unchecked, and Send to everyone now was used."
-    },
-    "linkedin": {
-     "mode": "native",
-     "state": "posted",
-     "caption": "captions/linkedin/blog--the-rules-of-the-road-still-apply.md",
-     "postedAt": "2026-10-21",
-     "scheduledFor": "2026-10-21",
-     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7518717812425711616/",
-     "platformState": "published",
-     "firstCommentState": "posted",
-     "firstCommentText": "https://ninochavez.co/blog/the-rules-of-the-road-still-apply",
-     "verifiedAt": "2026-10-21",
-     "deliveryReceipt": "Resumed the same empty composer after a publisher timeout; no matching post existed before recovery. Live post 7518717812425711616 is under Nino Chavez and matches the full caption after whitespace normalization. The canonical source-link comment was submitted once and verified in the post's own comment region after reload."
-    },
-    "devto": {
-     "mode": "skip",
-     "state": "skip",
-     "reason": "essay, not a practitioner tutorial",
-     "postedAt": null,
-     "scheduledFor": null,
-     "url": null
-    }
-   }
-  },
   {
    "id": "applied/one-capture-two-outputs",
    "title": "One Capture, Two Ways to Teach the Product",
@@ -1160,7 +1081,7 @@
    "url": "https://ninochavez.co/blog/tutorials/measure-your-own-token-waste",
    "publishedAt": "2026-07-30",
    "collection": "tutorials",
-   "words": 1774,
+   "words": 1803,
    "cluster": "nothing-broke-it-just-wasnt-there",
    "tier": 1,
    "routes": {
@@ -1236,7 +1157,7 @@
    "url": "https://ninochavez.co/blog/tutorials/audit-your-ai-coding-harness",
    "publishedAt": "2026-07-29",
    "collection": "tutorials",
-   "words": 1910,
+   "words": 2041,
    "cluster": "nothing-broke-it-just-wasnt-there",
    "tier": 1,
    "routes": {
@@ -3999,6 +3920,159 @@
    }
   },
   {
+   "id": "blog/what-people-can-tell-apart",
+   "title": "AI Raised What People Can Make, Not What They Can Tell Apart",
+   "url": "https://ninochavez.co/blog/what-people-can-tell-apart",
+   "publishedAt": "2026-11-28",
+   "collection": "blog",
+   "words": 1914,
+   "cluster": "what-people-can-tell-apart",
+   "tier": 2,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "eligible",
+     "postedAt": null,
+     "scheduledFor": "2026-11-29",
+     "url": null
+    },
+    "linkedin": {
+     "mode": "teaser",
+     "state": "eligible",
+     "caption": "captions/linkedin/blog--what-people-can-tell-apart.md",
+     "postedAt": null,
+     "scheduledFor": "2026-12-01",
+     "url": null
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
+  },
+  {
+   "id": "blog/can-i-have-the-old-version-back",
+   "title": "Can I Have the Old Version Back?",
+   "url": "https://ninochavez.co/blog/can-i-have-the-old-version-back",
+   "publishedAt": "2026-11-18",
+   "collection": "blog",
+   "words": 1651,
+   "cluster": "can-i-have-the-old-version-back",
+   "tier": 2,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "eligible",
+     "postedAt": null,
+     "scheduledFor": "2026-11-30",
+     "url": null
+    },
+    "linkedin": {
+     "mode": "skip",
+     "state": "skip",
+     "reason": "not in linkedin-picks.json",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
+  },
+  {
+   "id": "blog/which-expertise-carries-forward",
+   "title": "Which Expertise Carries Forward?",
+   "url": "https://ninochavez.co/blog/which-expertise-carries-forward",
+   "publishedAt": "2026-11-12",
+   "collection": "blog",
+   "words": 1050,
+   "cluster": "which-expertise-carries-forward",
+   "tier": 2,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "eligible",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null,
+     "backfill": true
+    },
+    "linkedin": {
+     "mode": "native",
+     "state": "posted",
+     "caption": "captions/linkedin/blog--which-expertise-carries-forward.md",
+     "postedAt": "2026-11-12",
+     "scheduledFor": "2026-11-12",
+     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7526765797298372609/",
+     "pinnedFor": "2026-11-12",
+     "firstCommentState": "posted",
+     "firstCommentText": "https://ninochavez.co/blog/which-expertise-carries-forward",
+     "verifiedAt": "2026-11-12T22:02:22+00:00",
+     "deliveryMethod": "post-linkedin.mjs via shared browser (CDP 9222)",
+     "verification": "Independent check-linkedin-post.mjs found the exact new post and source-link comment. Live post under Nino Chavez matched every caption paragraph."
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
+  },
+  {
+   "id": "blog/the-rules-of-the-road-still-apply",
+   "title": "The Rules of the Road Still Apply",
+   "url": "https://ninochavez.co/blog/the-rules-of-the-road-still-apply",
+   "publishedAt": "2026-10-21",
+   "collection": "blog",
+   "words": 1428,
+   "cluster": "the-rules-of-the-road-still-apply",
+   "tier": 2,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "posted",
+     "postedAt": "2026-10-21",
+     "scheduledFor": "2026-10-21",
+     "url": "https://signaldispatch.substack.com/p/the-rules-of-the-road-still-apply",
+     "postId": 221514293,
+     "sendEmail": true,
+     "audience": "everyone",
+     "verifiedAt": "2026-10-21",
+     "verification": "Published confirmation for post 221514293; live public page contains all 39 source text blocks and all five citation links. Delivery was checked, scheduling unchecked, and Send to everyone now was used."
+    },
+    "linkedin": {
+     "mode": "native",
+     "state": "posted",
+     "caption": "captions/linkedin/blog--the-rules-of-the-road-still-apply.md",
+     "postedAt": "2026-10-21",
+     "scheduledFor": "2026-10-21",
+     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7518717812425711616/",
+     "platformState": "published",
+     "firstCommentState": "posted",
+     "firstCommentText": "https://ninochavez.co/blog/the-rules-of-the-road-still-apply",
+     "verifiedAt": "2026-10-21",
+     "deliveryReceipt": "Resumed the same empty composer after a publisher timeout; no matching post existed before recovery. Live post 7518717812425711616 is under Nino Chavez and matches the full caption after whitespace normalization. The canonical source-link comment was submitted once and verified in the post's own comment region after reload."
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
+  },
+  {
    "id": "blog/the-hire-who-never-remembers",
    "title": "The Hire Who Never Remembers",
    "url": "https://ninochavez.co/blog/the-hire-who-never-remembers",
@@ -4922,7 +4996,7 @@
    "url": "https://ninochavez.co/blog/nothing-broke-it-just-wasnt-there",
    "publishedAt": "2026-07-30",
    "collection": "blog",
-   "words": 1587,
+   "words": 1684,
    "cluster": "nothing-broke-it-just-wasnt-there",
    "tier": 2,
    "routes": {
@@ -7177,6 +7251,41 @@
      "mode": "skip",
      "state": "skip",
      "reason": "not in linkedin-picks.json",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
+  },
+  {
+   "id": "blog/because-i-can-is-only-half-the-answer",
+   "title": "Because I Can Is Only Half the Answer",
+   "url": "https://ninochavez.co/blog/because-i-can-is-only-half-the-answer",
+   "publishedAt": "2026-10-27",
+   "collection": "blog",
+   "words": 695,
+   "cluster": "because-i-can-is-only-half-the-answer",
+   "tier": 3,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "eligible",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null,
+     "backfill": true
+    },
+    "linkedin": {
+     "mode": "skip",
+     "state": "skip-manual",
+     "reason": "Nino explicitly requested publication on Signal Dispatch without another LinkedIn post. The related LinkedIn post already exists: https://www.linkedin.com/feed/update/urn:li:activity:7521057266167357441/",
      "postedAt": null,
      "scheduledFor": null,
      "url": null
@@ -12401,46 +12510,6 @@
      "postedAt": null,
      "scheduledFor": null,
      "url": null
-    },
-    "devto": {
-     "mode": "skip",
-     "state": "skip",
-     "postedAt": null,
-     "scheduledFor": null,
-     "url": null
-    }
-   }
-  },
-  {
-   "id": "blog/which-expertise-carries-forward",
-   "title": "Which Expertise Carries Forward?",
-   "url": "https://ninochavez.co/blog/which-expertise-carries-forward",
-   "publishedAt": "2026-11-12",
-   "collection": "blog",
-   "words": 1050,
-   "cluster": "which-expertise-carries-forward",
-   "tier": 2,
-   "routes": {
-    "substack": {
-     "mode": "full",
-     "state": "eligible",
-     "postedAt": null,
-     "scheduledFor": "2026-11-13",
-     "url": null
-    },
-    "linkedin": {
-     "mode": "native",
-     "state": "posted",
-     "caption": "captions/linkedin/blog--which-expertise-carries-forward.md",
-     "postedAt": "2026-11-12",
-     "scheduledFor": "2026-11-12",
-     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7526765797298372609/",
-     "pinnedFor": "2026-11-12",
-     "firstCommentState": "posted",
-     "firstCommentText": "https://ninochavez.co/blog/which-expertise-carries-forward",
-     "verifiedAt": "2026-11-12T22:02:22+00:00",
-     "deliveryMethod": "post-linkedin.mjs via shared browser (CDP 9222)",
-     "verification": "Independent check-linkedin-post.mjs found the exact new post and source-link comment. Live post under Nino Chavez matched every caption paragraph."
     },
     "devto": {
      "mode": "skip",
