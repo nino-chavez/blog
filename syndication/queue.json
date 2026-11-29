@@ -30,7 +30,7 @@
  },
  "summary": {
   "linkedin": {
-   "posted": 67,
+   "posted": 68,
    "queued": 5,
    "skipped": 276,
    "firstSlot": "2026-10-11",
@@ -38,16 +38,16 @@
   },
   "substack": {
    "posted": 293,
-   "queued": 6,
+   "queued": 7,
    "backfill": 2,
    "skipped": 47,
    "firstSlot": "2026-10-11",
-   "lastSlot": "2026-11-30"
+   "lastSlot": "2026-12-01"
   },
   "devto": {
    "posted": 2,
    "queued": 0,
-   "skipped": 346,
+   "skipped": 347,
    "firstSlot": null,
    "lastSlot": null
   }
@@ -3920,6 +3920,42 @@
    }
   },
   {
+   "id": "blog/ai-needs-a-downtime-plan",
+   "title": "AI Needs a Downtime Plan, and the Outage Is the Easy Part",
+   "url": "https://ninochavez.co/blog/ai-needs-a-downtime-plan",
+   "publishedAt": "2026-11-28",
+   "collection": "blog",
+   "words": 2211,
+   "cluster": "ai-needs-a-downtime-plan",
+   "tier": 2,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "eligible",
+     "postedAt": null,
+     "scheduledFor": "2026-11-29",
+     "url": null
+    },
+    "linkedin": {
+     "mode": "teaser",
+     "state": "posted",
+     "caption": "captions/linkedin/blog--ai-needs-a-downtime-plan.md",
+     "postedAt": "2026-11-28",
+     "scheduledFor": "2026-12-01",
+     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7532621239568224256/",
+     "firstCommentState": "posted",
+     "firstCommentText": "https://ninochavez.co/blog/ai-needs-a-downtime-plan"
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
+  },
+  {
    "id": "blog/what-people-can-tell-apart",
    "title": "AI Raised What People Can Make, Not What They Can Tell Apart",
    "url": "https://ninochavez.co/blog/what-people-can-tell-apart",
@@ -3933,7 +3969,7 @@
      "mode": "full",
      "state": "eligible",
      "postedAt": null,
-     "scheduledFor": "2026-11-29",
+     "scheduledFor": "2026-11-30",
      "url": null
     },
     "linkedin": {
@@ -3969,7 +4005,7 @@
      "mode": "full",
      "state": "eligible",
      "postedAt": null,
-     "scheduledFor": "2026-11-30",
+     "scheduledFor": "2026-12-01",
      "url": null
     },
     "linkedin": {

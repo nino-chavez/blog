@@ -242,6 +242,17 @@
         "readerContract": "08ae6e7e90333026b35034d503645644865e5be150413474f83129036f2ecd81",
         "referenceCaption": "3c60871667ef875c585d2ad568c2c91d875563b0e529a421e62d28e9ef429846"
       }
+    },
+    "blog/ai-needs-a-downtime-plan": {
+      "reviewedAt": "2026-11-29T01:38:17.523Z",
+      "reviewedBy": "Nino approved the wording in chat on 2026-11-28 (\"Post it\"); Claude Opus 5.5 matched each sentence the fidelity gate flagged to a line in the essay and checked the voice guide, reader contract and reference caption",
+      "hashes": {
+        "caption": "31264f145da101d4fb7a15724b4af287513855a756bea25e504721b93f722b6f",
+        "source": "167b8ebe82fe638a246fb3fff928ea5e5462a1c719be93991f68271373921bf1",
+        "voiceGuide": "009458279b9e0b6c3390bf69cb4b39afebf4c6a79ac34a64d89b091070524823",
+        "readerContract": "08ae6e7e90333026b35034d503645644865e5be150413474f83129036f2ecd81",
+        "referenceCaption": "3c60871667ef875c585d2ad568c2c91d875563b0e529a421e62d28e9ef429846"
+      }
     }
   }
 }
