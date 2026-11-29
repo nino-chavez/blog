@@ -46,7 +46,7 @@ Two of the four levers here don't need you to think about them at all once they'
 
 ## The structure
 
-Both live in the same public repo as `/doctor`: [`github.com/nino-chavez/agentic-ways-of-working`](https://github.com/nino-chavez/agentic-ways-of-working).
+Both live in the same public repo as `/unbacked`, the command the companion workshop installs: [`github.com/nino-chavez/agentic-ways-of-working`](https://github.com/nino-chavez/agentic-ways-of-working).
 
 **`hooks/read-guard.py`** — a PreToolUse hook on file reads. It denies two specific patterns once, with a fix handed back in the same response: an oversized image read (over 1400px on the long edge gets a 1000px copy instead), and a re-read of a file that hasn't changed in the last 10 minutes (you get a reminder to cite what's already in context instead). The immediate retry always succeeds — this is friction for the reflexive case, not a wall.
 

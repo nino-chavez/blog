@@ -1,9 +1,9 @@
 ---
 title: "Audit Your AI Coding Harness in Four Exercises"
 publishedAt: "2026-07-29T12:00:00.000Z"
-updatedAt: "2026-11-24T12:00:00.000Z"
+updatedAt: "2026-11-29T12:00:00.000Z"
 author: "Nino Chavez"
-excerpt: "Run Claude Code's /doctor checkup, with one added check, against your own setup, and find out what's unused, what's slow, and what has no backup. Companion workshop to Nothing Broke. It Just Wasn't There. Includes a correction dated November 24, 2026."
+excerpt: "Run Claude Code's /doctor checkup and one added command, /unbacked, against your own setup, and find out what's unused, what's slow, and what has no backup. Companion workshop to Nothing Broke. It Just Wasn't There. Includes a correction dated November 24, 2026, and an update dated November 29, 2026."
 category: "Engineering"
 featureImage: "/images/generated/audit-your-ai-coding-harness.webp"
 tags: ["agentic-systems", "tutorial", "engineering"]
@@ -29,11 +29,13 @@ import { Checkpoint } from '@/components/tutorials/Checkpoint';
 
 # Everything Loaded Into Your Session Has a Cost, and Some of It Has No Backup
 
-> **Correction, November 24, 2026.** This workshop first said `/doctor` was a custom command that I built and then lost. That was wrong. `/doctor` is built into Claude Code, and has been a full setup checkup since version 2.1.205 (July 8, 2026). The file you install below is a copy of it with one check added: whether each extension is backed by version control. You can run the built-in `/doctor` without installing anything; only Exercise 3 needs the added check.
+> **Correction, November 24, 2026.** This workshop first said `/doctor` was a custom command that I built and then lost. That was wrong. `/doctor` is built into Claude Code, and has been a full setup checkup since version 2.1.205 (July 8, 2026).
+
+> **Update, November 29, 2026.** Until today this workshop had you install a copy of `/doctor` with one check added: whether each extension is backed by version control. Installed, that copy replaced the built-in command, and the built-in has gained features since the copy was made, including `/doctor prompt-audit`. The added check is now its own command, `/unbacked`, and the workshop runs the built-in `/doctor` as it ships. If you installed the copy, delete `~/.claude/commands/doctor.md`.
 
 Claude Code ships a `/doctor` command that checks your setup: what is installed, what loads into every session, and what never gets used. [Nothing Broke. It Just Wasn't There.](/blog/nothing-broke-it-just-wasnt-there) describes an audit of my own setup that used it, and now carries the same correction.
 
-This workshop is the hands-on half. You'll install a version of `/doctor` with one check added, and run it against your own AI coding setup. By the end you'll know what's loaded into every one of your Claude Code sessions, what's actually earning its place, and which pieces have no backup anywhere.
+This workshop is the hands-on half. You'll run `/doctor`, install one added command, `/unbacked`, and run both against your own AI coding setup. By the end you'll know what's loaded into every one of your Claude Code sessions, what's actually earning its place, and which pieces have no backup anywhere.
 
 A few terms, defined once so the rest of this reads clean:
 
@@ -45,7 +47,7 @@ A few terms, defined once so the rest of this reads clean:
 
 ---
 
-<Exercise number={1} title="Install /doctor" duration="5 min">
+<Exercise number={1} title="Install /unbacked" duration="5 min">
 
 ## Why this matters
 
@@ -53,20 +55,20 @@ Claude Code custom commands are just Markdown files in a specific folder. There'
 
 ## The structure
 
-`/doctor` lives in a public methodology repo: [`github.com/nino-chavez/agentic-ways-of-working`](https://github.com/nino-chavez/agentic-ways-of-working), at `commands/doctor.md`. The repo's own `install.sh` symlinks its commands, skills, and hooks into `~/.claude/`. A symlink into a git-tracked repo is better than a lone file with nothing behind it, but it is not the whole fix: the link itself stays untracked unless your `~/.claude` folder is in a repo. Exercise 3 comes back to this.
+`/doctor` needs no install: it ships with Claude Code. `/unbacked` lives in a public methodology repo: [`github.com/nino-chavez/agentic-ways-of-working`](https://github.com/nino-chavez/agentic-ways-of-working), at `commands/unbacked.md`. The repo's own `install.sh` symlinks its commands, skills, and hooks into `~/.claude/`. A symlink into a git-tracked repo is better than a lone file with nothing behind it, but it is not the whole fix: the link itself stays untracked unless your `~/.claude` folder is in a repo. Exercise 3 comes back to this.
 
-Claude Code already has a built-in `/doctor`, so the names collide. On my setup the file wins: with it installed, my sessions load this file's version (checked on Claude Code 2.1.308, desktop app). You can tell which one ran: as of Claude Code 2.1.314, only this version reports extensions with no version-control backing.
+Do not install a command file named `doctor.md`. A personal command with that name replaces the built-in one, and a copy made at one version hides what later versions add. Earlier versions of this workshop did exactly that; the update note at the top says what changed.
 
 ## Your turn
 
 Clone the repo somewhere durable, then either run its installer or symlink the one file by hand if you'd rather not take everything:
 
-<Template title="Install just /doctor" description="Minimal install — one command, one symlink">
+<Template title="Install just /unbacked" description="Minimal install — one command, one symlink">
 
 ```bash
 git clone https://github.com/nino-chavez/agentic-ways-of-working.git ~/agentic-ways-of-working
 mkdir -p ~/.claude/commands
-ln -s ~/agentic-ways-of-working/commands/doctor.md ~/.claude/commands/doctor.md
+ln -s ~/agentic-ways-of-working/commands/unbacked.md ~/.claude/commands/unbacked.md
 ```
 
 </Template>
@@ -79,6 +81,8 @@ Run `/doctor`. You should see Claude Code begin gathering data with a series of 
 
 That's the ground rule the command is built on: every check runs read-only first, and nothing gets edited until you explicitly confirm. If you see a file get modified before you've answered a confirmation question, something's wrong — stop and check your install.
 
+Then type `/` and check that `/unbacked` is in the list. Exercise 3 runs it.
+
 </Checkpoint>
 
 </Exercise>
@@ -89,19 +93,19 @@ That's the ground rule the command is built on: every check runs read-only first
 
 ## Why this matters
 
-`/doctor` runs ten checks, and the report can look like a wall of findings if you don't know what you're looking at. The report is structured so the summary tells you what matters and the detail table backs it up — read it in that order, not top to bottom as a flat list.
+As of Claude Code 2.1.314, `/doctor` runs eleven checks, numbered 0 through 10, and the report can look like a wall of findings if you don't know what you're looking at. The report is structured so the summary tells you what matters and the detail table backs it up — read it in that order, not top to bottom as a flat list.
 
 ## The structure
 
-The ten checks fall into a few natural groups:
+The checks fall into a few natural groups:
 
-**Is the install itself sound?** (Check 0) — duplicate or leftover Claude Code installs, a PATH problem, settings files that fail to parse, agent-definition files with broken or colliding names. As of the version you just installed, this check also asks whether each skill, command, hook, and agent-definition file is actually backed by version control — more on that in Exercise 3.
+**Is the install itself sound?** (Check 0) — duplicate or leftover Claude Code installs, a PATH problem, settings files that fail to parse, agent-definition files with broken or colliding names. It does not ask whether any of them is backed by version control. Exercise 3 does.
 
 **What's costing you and not earning it?** (Check 1) — unused skills, MCP servers, and plugins, scored against real usage counters rather than a guess. The important nuance: some MCP tool connections cost context on every single turn, and some cost nothing until you actually invoke them (Claude Code defers their full definition until it's needed). `/doctor` knows the difference and won't tell you to remove something "to save context" when the real savings are zero — it'll frame that as decluttering instead, which is honest about what you're actually getting.
 
 **Is your memory bloated or duplicated?** (Checks 2-4) — overlap between your personal, always-loaded notes and your project's checked-in rules; content in a `CLAUDE.md` file that a session could just as easily derive by reading the code; guidance that's always loaded but only needed sometimes, which could move to an on-demand skill instead.
 
-**Is anything slow, current, or unnecessarily locked down?** (Checks 5-9) — hooks that run often and take too long, your total resident context cost across everything, whether your Claude Code install itself is current, and two permission-related checks covered in Exercise 4.
+**Is anything slow, current, or unnecessarily locked down?** (Checks 5-10) — hooks that run often and take too long, your total resident context cost across everything, whether your Claude Code install itself is current, two permission-related checks covered in Exercise 4, and what `/usage` flagged in your last seven days of sessions.
 
 ## Your turn
 
@@ -134,11 +138,11 @@ That gives you two things to actually worry about, and they're not the same seve
 - **Untracked and never used** — the easy case. Nothing is lost if it's gone; it's just clutter. Safe to remove or safe to ignore.
 - **Untracked and actively used** — the one worth taking seriously. Something you rely on, sitting with no recovery path.
 
-By this rule, the link you created in Exercise 1 is itself untracked unless your `~/.claude` folder is in a git repo. Count it when you do the next step.
+By this rule, the link you created in Exercise 1 is itself untracked unless your `~/.claude` folder is in a git repo. `/unbacked` lists it under wiring at risk: the file is safe in the repo you cloned, and only the link has no backup. Count it when you do the next step.
 
 ## Your turn
 
-Go back to your Check 0 findings and pull out everything flagged as untracked. For each one, cross-reference it against Check 1's usage data: has it actually been used?
+Run `/unbacked`. It reports two groups: extensions whose content has no copy anywhere, and links whose content is safe but whose wiring is not. For each one, look at the usage column: has it actually been used?
 
 <Checkpoint>
 
@@ -158,9 +162,11 @@ A tool that finds problems and doesn't distinguish "safe to auto-apply" from "ch
 
 ## The structure
 
-**Gate one: cleanup.** Checks 0 through 4 and 7 — the unused extensions, the memory dedup, the derivable content, the version currency, and now the untracked-extension findings — bundle into a single question. The recommended action is listed first and labeled "(recommended)"; declining everything is listed last. You can also say "let me pick" and get a follow-up with one option per group.
+**Gate one: cleanup.** Checks 0 through 4, 7 and 10 — the unused extensions, the memory dedup, the derivable content, the version currency, and the usage findings — bundle into a single question. The recommended action is listed first and labeled "(recommended)"; declining everything is listed last. You can also say "let me pick" and get a follow-up with one option per group.
 
 **Gate two: permissions.** Checks 8 and 9 — turning on auto permission mode by default, and pre-approving specific read-only commands you keep getting denied on — are asked separately, and only if they found something to propose. This is deliberate: changing what runs without asking you is a different kind of risk than deleting an unused skill, and bundling the two would let you consent to a permission change without really seeing it.
+
+`/unbacked` asks its own question, separately. It only adds files to git, one at a time and by name, and it never removes anything.
 
 Almost everything proposed is reversible. Skills and MCP servers get *disabled*, not deleted — a one-line settings change you can flip back. Where something does get deleted (a leftover duplicate install, for instance), the report quotes exactly what's being removed so you can reconstruct it if needed.
 
@@ -191,8 +197,8 @@ Four exercises, each answering a different question about the same setup:
 
 ## Where This Is Heading
 
-`/doctor` only runs when you remember to run it. That's still true after this workshop — the check for untracked extensions is real, but it's not automatic. Running it once, today, tells you about today. It doesn't tell you about the skill you add next month and forget to commit.
+`/doctor` and `/unbacked` only run when you remember to run them. That's still true after this workshop — the check for untracked extensions is real, but it's not automatic. Running them once, today, tells you about today. It doesn't tell you about the skill you add next month and forget to commit.
 
 The honest next step isn't a bigger one-time audit. It's making this a habit — after installing something new, after a cleanup pass of your own, before you hand your setup to someone else the way this whole workshop started: a colleague asking what was actually worth reconstructing.
 
-Run it again in a month. See what's different. That's the actual test of whether any of this stuck.
+Run them again in a month. See what's different. That's the actual test of whether any of this stuck.
