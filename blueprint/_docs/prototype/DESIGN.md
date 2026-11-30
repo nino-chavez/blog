@@ -12,7 +12,7 @@ Per methodology, this doc sits in `prototype/` alongside the prototype itself so
 
 - **Shell**: static HTML + Cloudflare Pages Functions (template/portal canonical default)
 - **Build**: zero — files served as-is from `blueprint/` root
-- **Functions**: `functions/api/chat.js` (OpenRouter-backed chat; corpus = `_docs/` populated by `scripts/prep-deploy.sh`)
+- **Functions**: `functions/api/chat.js` (Claude-backed chat via the Anthropic API; corpus = `_docs/` populated by `scripts/prep-deploy.sh`)
 - **Deploy**: Cloudflare Pages (`wrangler pages deploy . --project-name signal-dispatch-v2-blueprint`)
 
 ## Testing baseline (per methodology Stage 2)
@@ -23,7 +23,7 @@ Per methodology, this doc sits in `prototype/` alongside the prototype itself so
 | Unit | None | Prototype is HTML + thin JS; nothing meaningful to unit-test |
 | E2E | Playwright smoke per top-level surface (`@smoke` tag) — uses the same browse-tool primitive as captures | Catches "the strategy panel toggle broke" without manual click-through |
 | Performance | Lighthouse-CI on Cloudflare Pages preview URLs | Stakeholders judge polish by load speed; cheap to wire |
-| Security | Gitleaks GH Action; Dependabot if any package.json appears | Prevents leaked OpenRouter key in `.env` from reaching the prototype |
+| Security | Gitleaks GH Action; Dependabot if any package.json appears | Prevents a leaked API key in `.env` from reaching the prototype |
 
 Skip: Vitest, Snyk/CodeQL, mutation testing, coverage gates. Prototype scope doesn't justify them.
 

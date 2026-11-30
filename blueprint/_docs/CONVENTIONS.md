@@ -212,7 +212,7 @@ The `wrangler.toml` at `portal/` root is required so wrangler detects `functions
 
 ### Required env vars on the Pages project
 
-- `OPENROUTER_API_KEY` — powers the chat function. Stored as Pages secret. Source: 1Password `blueprint-global` item (or rotate per-project).
+- `ANTHROPIC_API_KEY` — powers the chat function. Stored as Pages secret. Source: 1Password `Anthropic blueprint-portals` item, a key in its own Anthropic Console workspace with a monthly spend limit (Blueprint wave 141; was `OPENROUTER_API_KEY`).
 
 ### Optional: custom subdomain
 

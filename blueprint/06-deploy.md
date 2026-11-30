@@ -20,7 +20,7 @@ Per methodology, Stage 6 deploys the prototype + documents as a stakeholder-shar
 
 - `wrangler.toml` — Pages project config (rename `PROJECT_SLUG` placeholder if it survives)
 - `scripts/prep-deploy.sh` — copies blueprint docs into `_docs/` so the docs viewer serves them
-- `functions/api/chat.js` — Pages Function for the chat widget; needs `OPENROUTER_API_KEY` set as a Pages secret
+- `functions/api/chat.js` — Pages Function for the chat widget; needs `ANTHROPIC_API_KEY` set as a Pages secret
 - `_headers` — Pages cache + noindex rules
 
 ## First-deploy checklist (deferred until Stages 3-4 stabilize)
@@ -33,7 +33,7 @@ wrangler pages project create signal-dispatch-v2-blueprint \
   --production-branch main \
   --compatibility-flags nodejs_compat
 
-echo "$OPENROUTER_KEY" | wrangler pages secret put OPENROUTER_API_KEY \
+op read "op://Developer Secrets/Anthropic blueprint-portals/credential" | wrangler pages secret put ANTHROPIC_API_KEY \
   --project-name signal-dispatch-v2-blueprint
 
 wrangler pages deploy . \
@@ -42,7 +42,7 @@ wrangler pages deploy . \
   --commit-dirty=true
 ```
 
-(Replace `$OPENROUTER_KEY` with the actual key from 1Password.)
+(The key comes from the 1Password item `Anthropic blueprint-portals`.)
 
 ## Pre-deploy gates
 

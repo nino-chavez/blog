@@ -13,7 +13,7 @@ This document is the plan; the build is incremental and depends on which decisio
 
 ## What's already built (carries forward unchanged)
 
-- **Portal shell** — `index.html` (auto-renders cards from manifest), `shared.css` (tokens + components), `proto-nav.js` (footer nav + drawers + comparison toggle + flow mode), `proto-annotate.js` (opt-in annotations), `chat-widget.js` (FAB + OpenRouter-backed assistant)
+- **Portal shell** — `index.html` (auto-renders cards from manifest), `shared.css` (tokens + components), `proto-nav.js` (footer nav + drawers + comparison toggle + flow mode), `proto-annotate.js` (opt-in annotations), `chat-widget.js` (FAB + Claude-backed assistant)
 - **Pages Function** — `functions/api/chat.js` (chat backend; corpus = blueprint docs)
 - **Capture tooling** — `scripts/capture-current-state.mjs`, `scripts/capture-competitive.mjs` (Playwright)
 - **Deploy plumbing** — `wrangler.toml`, `scripts/prep-deploy.sh`, `_headers`, `_redirects`
