@@ -1,15 +1,17 @@
 // Signal Dispatch v2 Blueprint — Pages Function: stakeholder chat endpoint
 //
-// Runs on the Cloudflare Pages Functions runtime. Proxies stakeholder
-// questions through OpenRouter to a model with the v2 blueprint corpus
-// loaded as system context.
+// Runs on the Cloudflare Pages Functions runtime. Sends stakeholder
+// questions to the Anthropic Messages API with the blueprint docs loaded as
+// system context.
 //
-// Required env var: OPENROUTER_API_KEY (set via `wrangler pages secret put`).
-//   Stored in 1Password under "Cloudflare pages-deploy" / OpenRouter key
-//   from astro-build/.env for this project.
+// Required env var: ANTHROPIC_API_KEY (set via `wrangler pages secret put`).
+//   Stored in 1Password as "Anthropic blueprint-portals" (Developer Secrets
+//   vault). The key lives in its own Anthropic Console workspace whose monthly
+//   spend limit caps what this endpoint can spend.
 //
-// Why OpenRouter, not Anthropic direct: lets one key fan out to any model
-// (Claude, GPT, etc.) without per-app key management.
+// Why Anthropic direct, not OpenRouter (Blueprint wave 141): the only model
+// this calls is Claude, and the operator's Anthropic plan includes monthly API
+// credit. Going through OpenRouter added its fee and billed a separate balance.
 //
 // Docs are copied into _docs/ at deploy time (see scripts/prep-deploy.sh)
 // so the function can fetch them via the ASSETS binding from /_docs/*.md.
@@ -87,9 +89,9 @@ ${sections.join('\n\n')}`;
 export async function onRequestPost(context) {
   const { request, env } = context;
 
-  const apiKey = env.OPENROUTER_API_KEY;
+  const apiKey = env.ANTHROPIC_API_KEY;
   if (!apiKey) {
-    return new Response(JSON.stringify({ error: 'OPENROUTER_API_KEY not configured' }), {
+    return new Response(JSON.stringify({ error: 'ANTHROPIC_API_KEY not configured' }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });
@@ -117,43 +119,51 @@ export async function onRequestPost(context) {
     (page ? `\n\nUser is currently viewing the "${pageTitle || page}" prototype page (id: ${page}).` : '');
 
   try {
-    const openrouterRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const anthropicRes = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        'HTTP-Referer': 'https://signal-dispatch-blueprint.pages.dev',
-        'X-Title': 'Signal Dispatch Blueprint'
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2026-10-21'
       },
       body: JSON.stringify({
-        model: 'anthropic/claude-haiku-5.5',
-        // Haiku 5.5 reasons by default and its reasoning tokens count toward
-        // max_tokens. This is document Q&A with no tools, which Haiku 4.5
-        // answered without reasoning; with reasoning off, 5.5 answers in ~2s.
-        reasoning: { enabled: false },
+        model: 'claude-haiku-5-5',
+        // Haiku 5.5 thinks by default and thinking tokens count toward
+        // max_tokens. This is document Q&A with no tools; with thinking off it
+        // answers in ~2s. Disabled is accepted at the default (medium) effort.
+        thinking: { type: 'disabled' },
         max_tokens: 800,
-        messages: [
-          { role: 'system', content: system },
-          ...messages.map(m => ({ role: m.role, content: m.content }))
-        ]
+        system,
+        messages: messages.map(m => ({ role: m.role, content: m.content }))
       })
     });
 
-    if (!openrouterRes.ok) {
-      const text = await openrouterRes.text();
+    if (!anthropicRes.ok) {
+      const text = await anthropicRes.text();
       return new Response(JSON.stringify({
-        error: `OpenRouter API error: ${openrouterRes.status}`,
+        error: `Anthropic API error: ${anthropicRes.status}`,
         detail: text.slice(0, 500)
       }), { status: 502, headers: { 'Content-Type': 'application/json' } });
     }
 
-    const data = await openrouterRes.json();
-    const choice = data.choices?.[0] || {};
-    // Haiku 5.5's safety classifiers can decline a request (finish_reason
-    // content_filter). A retry usually declines again, so say so plainly.
-    const reply = choice.finish_reason === 'content_filter' || choice.native_finish_reason === 'refusal'
-      ? "I can't help with that request. Try rephrasing your question."
-      : choice.message?.content || '(no response)';
+    const data = await anthropicRes.json();
+    let reply = (data.content || [])
+      .filter(b => b.type === 'text')
+      .map(b => b.text)
+      .join('') || '(no response)';
+    // Haiku 5.5's safety classifiers can decline a request (HTTP 200,
+    // stop_reason "refusal"). There is no server-side fallback for Haiku, and a
+    // retry usually declines again, so say so plainly.
+    if (data.stop_reason === 'refusal') {
+      reply = "I can't help with that request. Try rephrasing your question.";
+    }
+    // If the model ran to the token limit, trim to the last complete sentence so
+    // the user never sees a mid-word cut, and offer to expand.
+    if (data.stop_reason === 'max_tokens') {
+      const m = reply.match(/[\s\S]*[.!?"”)](?=\s|$)/);
+      if (m && m[0].length > 40) reply = m[0];
+      reply = reply.trimEnd() + '\n\n_(Trimmed for length — ask me to focus on any one point and I\'ll go deeper.)_';
+    }
     return new Response(JSON.stringify({ reply }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' }

@@ -26,7 +26,7 @@ portal/
 │   └── example.html            ← per-page HTML template
 ├── functions/
 │   └── api/
-│       └── chat.js             ← Pages Function: OpenRouter-backed chat
+│       └── chat.js             ← Pages Function: Claude-backed chat (Anthropic API)
 ├── docs/
 │   └── index.html              ← markdown viewer for blueprint docs
 ├── _docs/                      ← populated by scripts/prep-deploy.sh
@@ -61,7 +61,7 @@ portal/
    ```bash
    ./scripts/prep-deploy.sh
    wrangler pages project create <PROJECT_SLUG>-blueprint --production-branch main --compatibility-flags nodejs_compat
-   echo "$OPENROUTER_KEY" | wrangler pages secret put OPENROUTER_API_KEY --project-name <PROJECT_SLUG>-blueprint
+   op read "op://Developer Secrets/Anthropic blueprint-portals/credential" | wrangler pages secret put ANTHROPIC_API_KEY --project-name <PROJECT_SLUG>-blueprint
    wrangler pages deploy . --project-name <PROJECT_SLUG>-blueprint --branch main --commit-dirty=true
    ```
 
