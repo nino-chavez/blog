@@ -16,26 +16,33 @@ export function PresentationNavigation({ totalSlides, title }: PresentationNavig
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [actualSlideCount, setActualSlideCount] = useState(totalSlides);
 
-  // Initialize slides - add data attributes and set initial active state
+  // Initialize slides. A link to a heading (as search results use) opens its slide.
   useEffect(() => {
     const container = document.querySelector('.presentation-container');
     if (!container) return;
 
-    const slides = container.querySelectorAll('.slide');
+    const slides = [...container.querySelectorAll('.slide')];
+    const linkedSlide = () => {
+      const heading = [...container.querySelectorAll('[id]')].find((el) => `#${encodeURIComponent(el.id)}` === location.hash || `#${el.id}` === location.hash);
+      return heading ? slides.findIndex((slide) => slide.contains(heading)) : -1;
+    };
+    const show = (active: number) => {
+      slides.forEach((slide, index) => slide.classList.toggle('active', index === active));
+      setCurrentSlide(active + 1);
+    };
+    const followHash = () => {
+      const linked = linkedSlide();
+      if (linked >= 0) show(linked);
+    };
 
-    // Add data-slide attributes and set initial visibility
-    slides.forEach((slide, index) => {
-      slide.setAttribute('data-slide', String(index + 1));
-      // First slide is active, others hidden
-      if (index === 0) {
-        slide.classList.add('active');
-      } else {
-        slide.classList.remove('active');
-      }
-    });
+    slides.forEach((slide, index) => slide.setAttribute('data-slide', String(index + 1)));
+    show(Math.max(0, linkedSlide()));
 
     // Update actual slide count
     setActualSlideCount(slides.length);
+
+    window.addEventListener('hashchange', followHash);
+    return () => window.removeEventListener('hashchange', followHash);
   }, []);
 
   // Update slide visibility when currentSlide changes

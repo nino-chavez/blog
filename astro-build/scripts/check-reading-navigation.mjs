@@ -178,6 +178,17 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
       assert.equal((await page.goto(baseURL + path)).status(), 200, path);
       assert.equal(await page.locator('.signal-dispatch-header').count(), 1);
     }
+    // A search result inside a deck opens the slide it names; a plain or unknown link opens the first.
+    const deck = '/blog/presentations/anatomy-of-ai-native-development';
+    for (const [hash, first] of [['', true], ['#how-sessions-get-launched', false], ['#no-such-heading', true]]) {
+      await page.goto('about:blank');
+      await page.goto(baseURL + deck + hash);
+      await page.locator('.slide.active').waitFor();
+      assert.equal(await page.locator('.slide.active').count(), 1);
+      assert.equal(await page.locator('.slide.active').getAttribute('data-slide') === '1', first, `deck opened at "${hash}"`);
+      if (!first) assert.ok(await page.locator(hash).isVisible());
+    }
+    await page.goto(baseURL + '/blog/tags');
     await page.setViewportSize({ width: 320, height: 844 });
     await page.locator('.signal-dispatch-header summary').click();
     assert.equal(await page.locator('.signal-dispatch-header__more a:visible').count(), 6);
