@@ -2,7 +2,7 @@ A safe AI storefront can still be a fake AI storefront.
 
 The difference is not whether the output passes a schema. It is whether a live model is allowed to make a bounded decision that a shopper can see.
 
-An Aisles/Bealls implementation had real model-backed behavior this spring and summer. Whole layouts were generated within a fixed component vocabulary. Named zones carried generated or selected copy and composition. A later test-fixture concern was broader than the evidence: provider-free parity runs became a policy of no shopper model authority anywhere. That change removed the part of the system the demo was supposed to demonstrate.
+An Aisles implementation had real model-backed behavior this spring and summer. Whole layouts were generated within a fixed component vocabulary. Named zones carried generated or selected copy and composition. A later test-fixture concern was broader than the evidence: provider-free parity runs became a policy of no shopper model authority anywhere. That change removed the part of the system the demo was supposed to demonstrate.
 
 The safer design was already available:
 
