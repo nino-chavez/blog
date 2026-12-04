@@ -97,7 +97,7 @@ const originLabel = originLabels[note.data.origin] || 'Research';
         Back to Research
       </a>
 
-      <article class="space-y-8">
+      <article class="space-y-8" data-pagefind-body>
         <!-- Article Header -->
         <header class="space-y-4 pb-8 border-b border-zinc-800/50">
           <div class="flex items-center gap-3 text-sm flex-wrap">
@@ -154,7 +154,7 @@ const originLabel = originLabels[note.data.origin] || 'Research';
 
         <!-- Supports Content -->
         {note.data.supportsContent && note.data.supportsContent.length > 0 && (
-          <div class="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 no-print">
+          <div class="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 no-print" data-pagefind-ignore>
             <p class="text-sm text-zinc-400 mb-2">
               <strong class="text-zinc-300">This research supports:</strong>
             </p>
@@ -180,7 +180,7 @@ const originLabel = originLabels[note.data.origin] || 'Research';
         </div>
 
         <!-- Social Sharing -->
-        <div class="pt-8 pb-8 border-t border-zinc-800/50 no-print">
+        <div class="pt-8 pb-8 border-t border-zinc-800/50 no-print" data-pagefind-ignore>
           <div class="flex items-center gap-4">
             <span class="text-zinc-500 text-sm font-medium">Share:</span>
             <a

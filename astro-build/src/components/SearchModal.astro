@@ -66,6 +66,19 @@
     background: rgba(124, 58, 237, 0.25);
     color: #fff;
   }
+  /* No page contains a searched word: replaces Pagefind's "19 results for cobra" */
+  #pagefind-search .search-loose {
+    color: var(--pagefind-ui-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    padding: 1rem 0.25rem 0;
+  }
+  #pagefind-search .search-loose:empty {
+    display: none;
+  }
+  #pagefind-search .search-loose:not(:empty) ~ .pagefind-ui__drawer .pagefind-ui__message {
+    display: none;
+  }
   /* Dev/empty-index fallback notice */
   #pagefind-search .search-unavailable {
     color: #a1a1aa;
@@ -105,6 +118,56 @@
     });
   }
 
+  // When no page contains a word, Pagefind quietly shortens it until something
+  // matches ("cobra" finds "CoT" and "co-pilot") and reports those as results.
+  // Find such words so the reader is told. A half-typed word ("volleyb") is not
+  // one: the pages it finds contain a word that starts with it.
+  const notice = document.createElement("p");
+  notice.className = "search-loose";
+  notice.setAttribute("role", "status");
+  let latestTerm = "";
+
+  const letters = (text: string) =>
+    text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+
+  async function isMissing(pagefind: any, word: string): Promise<boolean> {
+    if ((await pagefind.search(`"${word}"`)).results.length) return false;
+    const [closest] = (await pagefind.search(word)).results;
+    if (!closest) return true;
+    const typed = letters(word).join("");
+    const { excerpt } = await closest.data();
+    const marks = new DOMParser().parseFromString(excerpt, "text/html").querySelectorAll("mark");
+    return ![...marks].some((mark) => {
+      const found = letters(mark.textContent ?? "");
+      return [...found, found.join("")].some((part) => part.startsWith(typed));
+    });
+  }
+
+  async function explainLooseResults(term: string) {
+    // Quoted searches are already exact.
+    if (term.includes('"')) return;
+    try {
+      const bundle = "/pagefind/pagefind.js";
+      const pagefind = await import(/* @vite-ignore */ bundle);
+      if (!(await pagefind.search(term)).results.length) return;
+      const words = [...new Set(term.trim().split(/\s+/))].filter((word) => letters(word).length);
+      const missing = await Promise.all(words.map((word) => isMissing(pagefind, word)));
+      if (term !== latestTerm) return;
+      const names = words.filter((_, i) => missing[i]).map((word) => `“${word}”`);
+      if (names.length) {
+        const list = new Intl.ListFormat("en", { type: "disjunction" }).format(names);
+        notice.textContent = `No page contains ${list}. These results match only part of your search.`;
+      }
+    } catch {
+      // The results still stand without the notice.
+    }
+  }
+
+  function clearNotice() {
+    latestTerm = "";
+    notice.textContent = "";
+  }
+
   async function initSearch() {
     if (initialized) return;
     try {
@@ -116,6 +179,14 @@
         showImages: false,
         excerptLength: 25,
         resetStyles: false,
+        processTerm: (term: string) => {
+          if (term !== latestTerm) {
+            clearNotice();
+            latestTerm = term;
+            explainLooseResults(term);
+          }
+          return term;
+        },
         // The site uses extensionless URLs (trailingSlash: never, build
         // format: "file"). Pagefind indexes the on-disk "*.html" paths, so
         // strip the extension to match the canonical URLs.
@@ -127,6 +198,9 @@
           return result;
         },
       });
+      container?.querySelector(".pagefind-ui__drawer")?.before(notice);
+      container?.querySelector(".pagefind-ui__search-input")?.addEventListener("input", clearNotice);
+      container?.querySelector(".pagefind-ui__search-clear")?.addEventListener("click", clearNotice);
       initialized = true;
     } catch {
       if (container) {
