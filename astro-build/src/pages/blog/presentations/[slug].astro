@@ -68,7 +68,13 @@ const mode = presentation.data.mode as keyof typeof modeLabels | undefined;
 
   <main class="pt-14 min-h-screen bg-brand-slate overflow-hidden">
     <!-- Presentation Content -->
-    <div class="presentation-container">
+    <!-- Name the search result after the deck, not its first slide heading -->
+    <div
+      class="presentation-container"
+      data-pagefind-body
+      data-pagefind-meta="title[data-title]"
+      data-title={presentation.data.title}
+    >
       <Content />
     </div>
   </main>

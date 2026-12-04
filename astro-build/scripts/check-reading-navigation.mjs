@@ -91,9 +91,11 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
       assert.equal(await page.locator('#reading-list-query').inputValue(), 'AI');
       assert.equal(await page.evaluate(() => document.activeElement?.closest('[data-reading-row]')?.dataset.slug), subjectSlug);
       await noOverflow(); await capture('subject');
+      await open('/blog', false);
+      await open(new URL(await page.locator('.journal-lead a, a.journal-lead').first().getAttribute('href'), baseURL).pathname);
+      assert.equal(await page.locator('[data-reading-neighbor="newer"]:visible').count(), 0);
       await open('/blog/because-i-can-is-only-half-the-answer');
       assert.ok(await page.locator('.article-content').evaluate(el => el.getBoundingClientRect().top < innerHeight), 'opening prose is visible');
-      assert.equal(await page.locator('[data-reading-neighbor="newer"]:visible').count(), 0);
       assert.equal(await page.locator('.article-byline a').getAttribute('target'), '_blank');
       assert.equal(await page.locator('.signal-dispatch-footer a[href="/photography/albums"]').getAttribute('target'), '_blank');
       await noOverflow(); await capture('essay');
@@ -145,6 +147,28 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
     const searchLinks = await page.locator('.pagefind-ui__result-title a').evaluateAll(links => links.map(link => link.href));
     assert.ok(searchLinks.length);
     assert.ok(searchLinks.every(href => !['/blog', '/blog/archive'].includes(new URL(href).pathname.replace(/\/$/, ''))));
+    // Only a word no page contains gets the notice; a half-typed or present word does not.
+    const search = async term => {
+      await page.locator('.pagefind-ui__search-input').fill(term);
+      await page.locator('.pagefind-ui__message', { hasText: term }).waitFor({ state: 'attached' });
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(500);
+      return page.locator('.search-loose').innerText();
+    };
+    for (const term of ['volleyb', 'rules of the road', 'zero-click']) assert.equal(await search(term), '', term);
+    for (const term of ['cobraqz', 'cobraqz effect']) assert.equal(await search(term), 'No page contains “cobraqz”. These results match only part of your search.', term);
+    assert.ok(await page.locator('.pagefind-ui__result').count());
+    assert.equal(await page.locator('.pagefind-ui__message').isVisible(), false);
+    await page.locator('.pagefind-ui__search-clear').click();
+    assert.equal(await page.locator('.search-loose').innerText(), '');
+    // Every public format is indexed; unlisted essays and internal notes are not.
+    const indexed = await page.evaluate(async () => {
+      const bundle = '/pagefind/pagefind.js';
+      const { results } = await (await import(bundle)).search(null);
+      return Promise.all(results.map(async result => (await result.data()).url));
+    });
+    for (const prefix of ['/blog/whitepapers/', '/blog/presentations/', '/blog/tutorials/', '/blog/fiction/', '/blog/counterpoints/', '/research/']) assert.ok(indexed.some(url => url.startsWith(prefix)), `${prefix} is searchable`);
+    assert.ok(indexed.every(url => !url.includes('/private/') && !url.includes('agent-fleet-self-audit-evidence')));
     await page.locator('#search-close').click();
     await page.locator('.article-toc summary').click();
     const heading = await page.locator('.article-toc a').first().getAttribute('href');
