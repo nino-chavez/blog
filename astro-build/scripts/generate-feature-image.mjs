@@ -3,7 +3,7 @@
  * Generate a blog feature image locally. No API, no cost, no network.
  *
  * Replaces the OpenRouter pipeline in `generate-illustration-images.js`
- * (gemini-2.5-flash concept -> gpt-5-image render -> vision judge), which
+ * (LLM concept -> image-model render -> vision judge), which
  * billed per image and produced a different picture every run. This one is a
  * typographic card rendered from the site's own tokens, so the same post
  * always yields the same bytes.
