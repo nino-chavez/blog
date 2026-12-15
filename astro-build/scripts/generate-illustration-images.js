@@ -10,8 +10,12 @@
  * - Distinctive and recognizable brand aesthetic
  *
  * Pipeline: concept (CONCEPT_QA_MODEL) → render (IMAGE_MODEL, retried)
- *           → sharp 1200x675 WebP → QA gate (mechanical + vision judge)
- *           → frontmatter update
+ *           → sharp 1200x675 WebP → QA gate (size, dimensions, white edge
+ *           strips, then the vision judge) → frontmatter update
+ *
+ * The scene decides what is drawn. The category style sets only the line,
+ * colour, background and small background accents, and the judge is told
+ * which accents those are.
  *
  * State: a post is "done" when public/images/generated/<slug>.webp exists.
  * Only an image that passed the QA gate is written there. No side-state file.
@@ -23,6 +27,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 import sharp from 'sharp';
+import { findBlankEdges, describeStrips } from './blank-edges.mjs';
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 if (!OPENROUTER_API_KEY) {
@@ -114,86 +119,105 @@ const openrouter = new OpenAI({
   }
 });
 
-// NEW VISUAL STYLE SYSTEM: Illustration-based with category variations
+// Category styles set the look only: background, line colour, drawing manner,
+// small background accents and mood. They name no subjects. Until 2026-12-15
+// each one also listed objects to draw ("robots with personality, geometric
+// brain patterns", "lighthouses", "shopping carts with wings"). The renderer
+// drew them into scenes that never asked for them, and the vision check then
+// rejected the mismatch: in AI & Automation a plain scene lost all three
+// attempts on 2026-10-14 and again on 2026-12-15, while the same scene rewritten
+// to name the style's look passed on its first render.
+//
+// The accents are passed to the vision check as allowed, so keep each one small,
+// abstract and in the background: lines, nodes, dots, glows. A thing that could
+// be read as a subject belongs in the scene, not here.
 const ILLUSTRATION_STYLES = {
   'AI & Automation': {
     background: 'Deep navy to midnight gradient (#0a1628 to #162447)',
     lineColor: 'Electric cyan lines (#00d9ff) with soft white accents',
-    style: 'Technical blueprint meets organic flow - circuit-like patterns that feel alive',
-    elements: 'robots with personality, flowing connection lines, geometric brain patterns, glowing nodes',
-    personality: 'Curious and forward-looking, like a friendly guide into the future'
+    style: 'Technical blueprint linework drawn with an organic, flowing hand',
+    accents: 'faint flowing connection lines and a few small glowing nodes',
+    personality: 'Curious and forward-looking'
   },
   'Reflection': {
     background: 'Warm charcoal to soft brown gradient (#2d2d2d to #3d3428)',
     lineColor: 'Golden amber lines (#e8b86d) with cream highlights',
-    style: 'Thoughtful sketches like journal marginalia - loose, contemplative, human',
-    elements: 'open books, coffee cups, window views, single figures in thought, candles',
-    personality: 'Introspective and warm, like a quiet conversation with a wise friend'
+    style: 'Loose, contemplative sketching, like journal marginalia',
+    accents: 'a soft warm glow and a few loose pencil strokes',
+    personality: 'Introspective and warm'
   },
   'Leadership': {
     background: 'Rich charcoal (#1a1a2e) with subtle purple undertones',
     lineColor: 'Warm gold (#c9a227) with silver accent lines',
-    style: 'Confident architectural linework - strong but not rigid, like good mentorship',
-    elements: 'lighthouses, mountain paths, bridges being built, hands reaching, compasses',
-    personality: 'Authoritative but approachable, experienced but still learning'
+    style: 'Confident architectural linework, strong but not rigid',
+    accents: 'faint construction guide lines and a soft gold highlight',
+    personality: 'Assured and approachable'
   },
   'Commerce': {
     background: 'Dark slate with teal undertones (#0d1f22 to #1a3a3a)',
     lineColor: 'Bright teal (#2dd4bf) with orange accents (#f97316)',
-    style: 'Clean isometric illustrations - systems and flows made visual',
-    elements: 'shopping carts with wings, connected storefronts, flow charts that dance, coins in motion',
-    personality: 'Strategic and energetic, seeing opportunity in complexity'
+    style: 'Clean, precise isometric linework',
+    accents: 'a few thin flowing lines and small orange highlight dots',
+    personality: 'Strategic and energetic'
   },
   'Meta': {
     background: 'Deep purple-black gradient (#1a0a2e to #2d1b4e)',
     lineColor: 'Soft violet (#a78bfa) with pink highlights (#f472b6)',
-    style: 'Escher-like impossible geometries - playful recursion',
-    elements: 'hands drawing themselves, nested frames, mirrors reflecting mirrors, infinite staircases',
-    personality: 'Intellectually playful, delighting in self-reference'
+    style: 'Playful, precise linework with crisp perspective',
+    accents: 'a few faint concentric outlines and small pink highlights',
+    personality: 'Intellectually playful'
   },
   'Systems Thinking': {
     background: 'Dark blue-grey (#1e293b to #334155)',
     lineColor: 'Sky blue (#38bdf8) with green data accents (#4ade80)',
-    style: 'Elegant diagrams that feel organic - where structure meets nature',
-    elements: 'interconnected nodes, tree-like networks, gears as ecosystems, flowing data rivers',
-    personality: 'Pattern-seeking and holistic, finding beauty in complexity'
+    style: 'Elegant diagrammatic linework that still feels organic',
+    accents: 'faint branching lines and a few small green nodes',
+    personality: 'Pattern-seeking and calm'
   },
   'Consulting': {
     background: 'Professional charcoal (#262626) with warm undertones',
     lineColor: 'Warm white (#f5f5f4) with copper accents (#f59e0b)',
-    style: 'Whiteboard sketches come to life - energetic and collaborative',
-    elements: 'sticky notes taking flight, collaborative diagrams, puzzle pieces connecting, lightbulbs',
-    personality: 'Energetic problem-solver, collaborative spirit'
+    style: 'Energetic whiteboard-marker sketching',
+    accents: 'a few loose marker strokes and small copper highlights',
+    personality: 'Energetic and practical'
   },
   'Field Notes': {
     background: 'Kraft paper texture effect (#2a2520 to #3d3630)',
-    lineColor: 'Pencil graphite grey (#94a3b8) with red annotation marks (#ef4444)',
-    style: 'Field journal sketches - observational, annotated, authentic',
-    elements: 'notebooks, binoculars, specimen drawings, maps with routes, timestamps',
-    personality: 'Curious observer, documenting discoveries in real-time'
+    lineColor: 'Pencil graphite grey (#94a3b8) with small red marks (#ef4444)',
+    style: 'Observational field-journal pencil sketching',
+    accents: 'faint dotted route lines and a few small red circle marks',
+    personality: 'Curious and observant'
   },
   'Photography': {
     background: 'Deep black with subtle blue (#0a0a0a to #0f172a)',
     lineColor: 'Bright white (#ffffff) with film-strip amber (#fbbf24)',
-    style: 'Camera viewfinder aesthetic - frames within frames',
-    elements: 'lens apertures, film strips, light rays, composition grids, shutter clicks',
-    personality: 'Visual storyteller, seeing the extraordinary in ordinary moments'
+    style: 'Crisp, high-contrast linework with a viewfinder\'s precision',
+    accents: 'faint composition grid lines and a soft amber light leak',
+    personality: 'Attentive and quietly dramatic'
   },
   'Counterpoints': {
     background: 'Deep charcoal with cool teal undertones (#0d1a1a to #1a2f2f)',
     lineColor: 'Sharp teal lines (#0d9488) with cool white accents (#e2e8f0)',
-    style: 'Analytical diagrams with tension - opposing forces, balanced structures under scrutiny',
-    elements: 'scales tipping, magnifying glasses over text, chess counter-moves, two paths diverging, fractured mirrors',
-    personality: 'Intellectually rigorous, adversarial but fair, the loyal opposition'
+    style: 'Analytical linework with visible tension and balance',
+    accents: 'faint balance lines and a few sharp teal highlights',
+    personality: 'Rigorous, adversarial but fair'
   },
   'default': {
     background: 'Rich charcoal gradient (#1f1f1f to #2d2d2d)',
     lineColor: 'Warm white (#e5e5e5) with teal accents (#14b8a6)',
-    style: 'Clean editorial illustration - professional but with character',
-    elements: 'abstract symbols relevant to the topic, elegant linework, thoughtful composition',
-    personality: 'Thoughtful professional sharing hard-won insights'
+    style: 'Clean editorial linework, professional but with character',
+    accents: 'a few small teal highlight strokes',
+    personality: 'Thoughtful and professional'
   }
 };
+
+// The other half of the split: a scene names objects and their arrangement and
+// leaves the look to the style. On 2026-12-15 a written scene asked for "soft
+// morning side light", "a pale wooden desk" and "a cream envelope". The judge
+// rejected the first render because a dark style cannot show morning light, and
+// the render that passed was a light picture inside a navy frame.
+const SCENE_LEAVES_LOOK_TO_STYLE = (style) =>
+  `Name objects and their arrangement only. Do not set colours, lighting, time of day, materials' colours or the background: the house style draws everything as ${style.lineColor} on ${style.background}.`;
 
 // Extract frontmatter from MDX file
 function extractFrontmatter(content) {
@@ -325,18 +349,20 @@ function extractVisualConcept(title) {
 
 // Use LLM to generate a content-aware visual concept from the full post
 async function generateVisualConcept(title, excerpt, category, postBody) {
-  // The house style renders robots and circuitry into every frame. When the
-  // derived concept is abstract — "a soap bubble", "a pristine marble" — the
-  // render can't satisfy it and the QA judge correctly rejects the mismatch,
-  // three times, at full render cost each. Measured 2026-08-16: four posts
-  // attempted, three failed that way, $0.51 spent for one usable image.
+  // Until 2026-12-15 the category style listed subjects of its own (robots,
+  // circuitry), so an abstract concept — "a soap bubble", "a pristine marble" —
+  // came back with them drawn in and the QA judge rejected the mismatch, three
+  // times, at full render cost each. Measured 2026-08-16: four posts attempted,
+  // three failed that way, $0.51 spent for one usable image. The style now adds
+  // only small accents (see ILLUSTRATION_STYLES).
   //
-  // So a human can pin a concrete, renderable concept and skip the guessing:
+  // A human can still pin a concrete, renderable concept and skip the guessing:
   //   VISUAL_CONCEPT="a heavy vault door standing intact while pipes burst"
   if (process.env.VISUAL_CONCEPT) {
     console.log(`              📌 Concept pinned via VISUAL_CONCEPT`);
     return process.env.VISUAL_CONCEPT;
   }
+  const style = getCategoryStyle(category);
   try {
     const response = await openrouter.chat.completions.create({
       model: CONCEPT_QA_MODEL,
@@ -372,6 +398,7 @@ those fail. Specifically:
 - No text, labels, numbers, charts, or writing anywhere in the scene.
 - Prefer a single object, tool, or arrangement that carries the idea over a person doing something.
 - Every noun you write must be visible in the frame. If it can only be inferred, cut it.
+- ${SCENE_LEAVES_LOOK_TO_STYLE(style)}
 
 Respond with ONLY the visual scene description, nothing else.`
         }
@@ -420,6 +447,7 @@ HARD RULES:
 - No superlatives or scale claims a single frame cannot show.
 - Prefer one static object or arrangement over any person.
 - Every noun must be literally visible. Cut anything inferred.
+- ${SCENE_LEAVES_LOOK_TO_STYLE(getCategoryStyle(category))}
 
 Two sentences maximum. Respond with ONLY the scene description.`
       }],
@@ -434,35 +462,37 @@ Two sentences maximum. Respond with ONLY the scene description.`
   }
 }
 
-// Generate image prompt using new illustration style
-function createImagePrompt(title, excerpt, category, visualConcept) {
+// The render prompt. The scene is the only subject. The post's title and
+// summary are left out: an AI post's summary says "agent", and the renderer
+// would draw one.
+function createImagePrompt(category, visualConcept) {
   const style = getCategoryStyle(category);
 
   return `Create a sophisticated hand-drawn illustration for a professional blog header.
 
-BLOG POST CONTEXT:
-Title: "${title}"
-${excerpt ? `Summary: "${excerpt.substring(0, 200)}"` : ''}
-SCENE TO ILLUSTRATE: ${visualConcept}
+SCENE TO ILLUSTRATE (this is the whole subject):
+${visualConcept}
 
-ILLUSTRATION STYLE (MUST FOLLOW PRECISELY):
+Draw only what the scene names, plus the small background accents below. Add no figure, character, creature or object that the scene does not name.
+
+HOUSE STYLE (sets the look only; it adds nothing to the scene):
 Background: ${style.background}
 Line Art Color: ${style.lineColor}
 Drawing Style: ${style.style}
-Visual Elements to Consider: ${style.elements}
-Overall Personality: ${style.personality}
+Background Accents (small and faint, behind the scene, never a subject of their own): ${style.accents}
+Mood: ${style.personality}
 
 CRITICAL STYLE REQUIREMENTS:
 1. HAND-DRAWN ILLUSTRATION AESTHETIC - looks like skillful pen/pencil work, NOT photorealistic
 2. LINE ART FOCUS - bold confident strokes, varying line weights, organic feeling
 3. LIMITED COLOR PALETTE - background gradient + 2-3 accent colors maximum
 4. NEGATIVE SPACE IS KEY - minimum 35% breathing room, composition not cluttered
-5. SINGLE STRONG FOCAL POINT - one main visual element that tells the story
+5. SINGLE STRONG FOCAL POINT - the scene above, and nothing competing with it
 6. SLIGHTLY WHIMSICAL - professional but with personality and charm
 7. HORIZONTAL COMPOSITION - optimized for 16:9 landscape blog header format
 
 WHAT TO INCLUDE:
-- One central illustrated element that captures the post's essence
+- The scene above as the single central element
 - Supporting linework that creates depth without clutter
 - Subtle gradient background (not flat color)
 - Organic imperfections that make it feel hand-crafted
@@ -471,7 +501,7 @@ WHAT TO ABSOLUTELY AVOID:
 - NO text, letters, words, or typography of any kind
 - NO realistic photographs or photographic elements
 - NO faces with identifiable features (abstract figures OK)
-- NO generic stock imagery (handshakes, laptops, lightbulbs unless stylized)
+- NO generic stock imagery the scene does not name (handshakes, laptops, lightbulbs)
 - NO busy or cluttered compositions
 - NO harsh digital gradients - keep it organic
 
@@ -530,9 +560,16 @@ function extractImageBase64(message) {
 
 // One render call. Throws on transport errors, empty responses, or missing image.
 async function fetchImageBuffer(prompt) {
+  // Without an aspect ratio the default renderer returns a 1024x1024 square,
+  // and cropping it to 16:9 cut off the top and bottom of the scene. On
+  // 2026-12-15, 3 of 4 square renders also had white bars down both sides; that
+  // prompt also told the model to avoid white borders, which may have primed
+  // them, and the line is gone. With the ratio set, 0 of the next 8 had any.
+  // OpenRouter's chat API takes the ratio in image_config.
   const response = await openrouter.chat.completions.create({
     model: IMAGE_MODEL,
     modalities: ['text', 'image'],
+    image_config: { aspect_ratio: '16:9' },
     messages: [{ role: 'user', content: prompt }],
     usage: { include: true }
   });
@@ -556,14 +593,23 @@ class JudgeUnavailableError extends Error {}
 // confirms what a script can't. A judge that gives no verdict throws, because an
 // unchecked image that passes looks exactly like a checked one. The OpenAI client
 // has already retried timeouts, rate limits and 5xx responses by then.
-async function qaImage(imagePath, visualConcept) {
+//
+// A failure says whether the render or the scene was at fault. A mechanical
+// failure is the render's: the same scene is drawn again rather than rewritten.
+async function qaImage(imagePath, visualConcept, style) {
   const stat = fs.statSync(imagePath);
   if (stat.size < MIN_OUTPUT_KB * 1024) {
-    return { pass: false, reason: `output only ${Math.round(stat.size / 1024)}KB — likely blank or corrupt` };
+    return { pass: false, cause: 'render', reason: `output only ${Math.round(stat.size / 1024)}KB — likely blank or corrupt` };
   }
   const meta = await sharp(imagePath).metadata();
   if (meta.width !== TARGET_WIDTH || meta.height !== TARGET_HEIGHT) {
-    return { pass: false, reason: `dimensions ${meta.width}x${meta.height}, expected ${TARGET_WIDTH}x${TARGET_HEIGHT}` };
+    return { pass: false, cause: 'render', reason: `dimensions ${meta.width}x${meta.height}, expected ${TARGET_WIDTH}x${TARGET_HEIGHT}` };
+  }
+  // The vision judge passed an image with a 31-pixel white strip along its
+  // bottom edge on 2026-12-15, so blank edges are measured, not judged.
+  const edges = await findBlankEdges(imagePath);
+  if (edges.strips.length) {
+    return { pass: false, cause: 'render', reason: `white strip at the edge of a dark image (${describeStrips(edges.strips)})` };
   }
 
   try {
@@ -580,12 +626,18 @@ async function qaImage(imagePath, visualConcept) {
             type: 'text',
             text: `You are QA for blog header illustrations. The intended scene: "${visualConcept}".
 
+The house style adds these on purpose. They are not part of the scene, and an image never fails for them:
+- Background: ${style.background}
+- Line colour: ${style.lineColor}
+- Small background accents: ${style.accents}
+
 Check the image against these rules:
 1. No text, letters, words, or typography anywhere
 2. Hand-drawn illustration style, not photorealistic
 3. Not blank, garbled, or visually corrupted
 4. Subject plausibly matches the intended scene
-5. One clear focal point, not cluttered
+5. Nothing prominent that the scene does not name, apart from the house-style accents above (for example a robot, a person, a brain or a circuit board the scene never mentions)
+6. One clear focal point, not cluttered
 
 Respond with ONLY JSON: {"pass": true} or {"pass": false, "reason": "<which rule failed and why, briefly>"}`
           }
@@ -598,7 +650,7 @@ Respond with ONLY JSON: {"pass": true} or {"pass": false, "reason": "<which rule
     if (!jsonMatch) throw new Error('judge returned no JSON');
     const verdict = JSON.parse(jsonMatch[0]);
     if (typeof verdict.pass !== 'boolean') throw new Error('judge returned no pass/fail');
-    return { pass: verdict.pass, reason: verdict.reason };
+    return { pass: verdict.pass, cause: 'scene', reason: verdict.reason };
   } catch (e) {
     throw new JudgeUnavailableError(`Vision check unavailable (${e.message})`);
   }
@@ -607,7 +659,7 @@ Respond with ONLY JSON: {"pass": true} or {"pass": false, "reason": "<which rule
 const MAX_ATTEMPTS = 3;
 
 // Generate → optimize → QA, retrying on transient API failures and QA rejections
-async function generateImage(promptIn, filename, conceptIn, onConceptRejected = null, rebuildPrompt = null) {
+async function generateImage({ prompt: promptIn, filename, concept: conceptIn, style, onConceptRejected = null, rebuildPrompt = null }) {
   let prompt = promptIn;
   let visualConcept = conceptIn;
   const outputPath = path.join(OUTPUT_DIR, `${filename}.webp`);
@@ -627,12 +679,18 @@ async function generateImage(promptIn, filename, conceptIn, onConceptRejected = 
       const buffer = await fetchImageBuffer(prompt);
       const optimizeResult = await optimizeImage(buffer, candidatePath);
 
-      const qa = await qaImage(candidatePath, visualConcept);
+      const qa = await qaImage(candidatePath, visualConcept, style);
       if (!qa.pass) {
         lastError = new Error(`QA rejected: ${qa.reason}`);
         console.log(`              🚫 QA rejected (attempt ${attempt}): ${qa.reason}`);
-        // A rejection usually means the CONCEPT is unrenderable, not that the
-        // render was unlucky — argument-shaped posts produce two-subject
+        // A white strip or a corrupt file is the render's fault: draw the same
+        // scene again. Telling the concept writer would rewrite a good scene.
+        if (qa.cause === 'render') {
+          if (attempt < MAX_ATTEMPTS) console.log(`              🎨 Render defect: drawing the same scene again`);
+          continue;
+        }
+        // A judge rejection usually means the CONCEPT is unrenderable, not that
+        // the render was unlucky — argument-shaped posts produce two-subject
         // before/after scenes that no single frame can satisfy. Re-rolling the
         // same concept just fails three times. Ask for a new one, told exactly
         // why the last attempt failed.
@@ -839,24 +897,18 @@ async function main() {
       );
       console.log(`              🧠 Visual concept: ${visualConcept.substring(0, 80)}...`);
 
-      const prompt = createImagePrompt(
-        frontmatter.title,
-        frontmatter.excerpt || frontmatter.metaDescription || '',
-        frontmatter.category,
-        visualConcept
-      );
-
-      const slug = filename.replace('.mdx', '');
-      const rebuildPrompt = (concept) => createImagePrompt(
-        frontmatter.title,
-        frontmatter.excerpt || frontmatter.metaDescription || '',
-        frontmatter.category,
-        concept
-      );
+      const rebuildPrompt = (concept) => createImagePrompt(frontmatter.category, concept);
       const onConceptRejected = (rejected, reason) => regenerateVisualConcept(
         frontmatter.title, frontmatter.category, rejected, reason
       );
-      const result = await generateImage(prompt, slug, visualConcept, onConceptRejected, rebuildPrompt);
+      const result = await generateImage({
+        prompt: rebuildPrompt(visualConcept),
+        filename: filename.replace('.mdx', ''),
+        concept: visualConcept,
+        style: getCategoryStyle(frontmatter.category),
+        onConceptRejected,
+        rebuildPrompt
+      });
 
       const mdxUpdated = updateMdxFile(filepath, result.path);
       totalSize += result.size;
