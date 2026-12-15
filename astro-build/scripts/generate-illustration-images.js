@@ -9,17 +9,18 @@
  * - Each image tells a micro-story
  * - Distinctive and recognizable brand aesthetic
  *
- * Pipeline: concept (gemini-2.5-flash) → render (gpt-5-image, retried)
+ * Pipeline: concept (CONCEPT_QA_MODEL) → render (IMAGE_MODEL, retried)
  *           → sharp 1200x675 WebP → QA gate (mechanical + vision judge)
  *           → frontmatter update
  *
  * State: a post is "done" when public/images/generated/<slug>.webp exists.
- * No side-state file. Explicitly named files always regenerate; --force
- * regenerates everything.
+ * Only an image that passed the QA gate is written there. No side-state file.
+ * Explicitly named files always regenerate; --force regenerates everything.
  */
 
 import OpenAI from 'openai';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import sharp from 'sharp';
 
@@ -37,8 +38,21 @@ if (!OPENROUTER_API_KEY) {
 // Lifetime spend on the blog-images key when this was written: $85.77, read
 // off OpenRouter's key page because the script itself recorded nothing.
 //
-// Override per run:  IMAGE_MODEL=openai/gpt-5-image-mini node scripts/...
+// OpenRouter lists google/gemini-2.5-flash-image as expiring on 2027-03-15.
+// Override per run:  IMAGE_MODEL=openai/gpt-5.4-image-2 node scripts/...
+// (about $0.23 per image, 2026-12-15)
 const IMAGE_MODEL = process.env.IMAGE_MODEL || 'google/gemini-2.5-flash-image';
+
+// Writes the concept, rewrites a rejected one, and judges the finished image, so
+// it must accept images. When OpenRouter retires a model, all three calls return
+// 404. OpenRouter's model list is not proof that a model answers: send it one real
+// call before changing this. Override per run the same way as IMAGE_MODEL.
+const CONCEPT_QA_MODEL = process.env.CONCEPT_QA_MODEL || 'anthropic/claude-haiku-5.5';
+
+// The model reasons before it answers, and that reasoning counts against
+// max_tokens. At 300 the judge sometimes spent all of it and returned nothing.
+// Keep the reasoning: without it the judge rejected a correct image 4 times in 4.
+const CONCEPT_QA_MAX_TOKENS = 2000;
 
 // Nothing recorded what an image cost, so no savings claim about this script
 // was falsifiable — including the one that motivated switching models. Every
@@ -325,7 +339,7 @@ async function generateVisualConcept(title, excerpt, category, postBody) {
   }
   try {
     const response = await openrouter.chat.completions.create({
-      model: 'google/gemini-2.5-flash',
+      model: CONCEPT_QA_MODEL,
       usage: { include: true },
       messages: [
         {
@@ -362,8 +376,7 @@ those fail. Specifically:
 Respond with ONLY the visual scene description, nothing else.`
         }
       ],
-      max_tokens: 200,
-      temperature: 0.7
+      max_tokens: CONCEPT_QA_MAX_TOKENS
     });
 
     const concept = response.choices?.[0]?.message?.content?.trim();
@@ -382,7 +395,7 @@ Respond with ONLY the visual scene description, nothing else.`
 async function regenerateVisualConcept(title, category, rejectedConcept, reason) {
   try {
     const response = await openrouter.chat.completions.create({
-      model: 'google/gemini-2.5-flash',
+      model: CONCEPT_QA_MODEL,
       usage: { include: true },
       messages: [{
         role: 'user',
@@ -410,12 +423,13 @@ HARD RULES:
 
 Two sentences maximum. Respond with ONLY the scene description.`
       }],
-      max_tokens: 160,
-      temperature: 0.9
+      max_tokens: CONCEPT_QA_MAX_TOKENS
     });
     const c = response.choices?.[0]?.message?.content?.trim();
-    return (c && c.length > 20) ? c : null;
-  } catch {
+    if (c && c.length > 20) return c;
+    throw new Error('Response too short or empty');
+  } catch (e) {
+    console.log(`              ⚠️  Replacement concept failed (${e.message}), retrying the same concept`);
     return null;
   }
 }
@@ -535,26 +549,29 @@ async function fetchImageBuffer(prompt) {
 
 const MIN_OUTPUT_KB = 20;
 
-// QA gate. Mechanical checks are free and run first; the vision judge
-// (~$0.001/check) only confirms what a script can't. A judge that errors
-// fails OPEN — flaky QA must not block generation.
-async function qaImage(outputPath, visualConcept) {
-  const stat = fs.statSync(outputPath);
+// The vision judge gave no verdict. Not a rejection: rendering again cannot fix it.
+class JudgeUnavailableError extends Error {}
+
+// QA gate. Mechanical checks are free and run first; the vision judge only
+// confirms what a script can't. A judge that gives no verdict throws, because an
+// unchecked image that passes looks exactly like a checked one. The OpenAI client
+// has already retried timeouts, rate limits and 5xx responses by then.
+async function qaImage(imagePath, visualConcept) {
+  const stat = fs.statSync(imagePath);
   if (stat.size < MIN_OUTPUT_KB * 1024) {
     return { pass: false, reason: `output only ${Math.round(stat.size / 1024)}KB — likely blank or corrupt` };
   }
-  const meta = await sharp(outputPath).metadata();
+  const meta = await sharp(imagePath).metadata();
   if (meta.width !== TARGET_WIDTH || meta.height !== TARGET_HEIGHT) {
     return { pass: false, reason: `dimensions ${meta.width}x${meta.height}, expected ${TARGET_WIDTH}x${TARGET_HEIGHT}` };
   }
 
   try {
-    const b64 = fs.readFileSync(outputPath).toString('base64');
+    const b64 = fs.readFileSync(imagePath).toString('base64');
     const response = await openrouter.chat.completions.create({
-      model: 'google/gemini-2.5-flash',
+      model: CONCEPT_QA_MODEL,
       usage: { include: true },
-      max_tokens: 150,
-      temperature: 0,
+      max_tokens: CONCEPT_QA_MAX_TOKENS,
       messages: [{
         role: 'user',
         content: [
@@ -580,10 +597,10 @@ Respond with ONLY JSON: {"pass": true} or {"pass": false, "reason": "<which rule
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error('judge returned no JSON');
     const verdict = JSON.parse(jsonMatch[0]);
-    return { pass: verdict.pass !== false, reason: verdict.reason };
+    if (typeof verdict.pass !== 'boolean') throw new Error('judge returned no pass/fail');
+    return { pass: verdict.pass, reason: verdict.reason };
   } catch (e) {
-    console.log(`              ⚠️  Vision QA unavailable (${e.message.substring(0, 60)}) — passing image through`);
-    return { pass: true, reason: 'judge unavailable' };
+    throw new JudgeUnavailableError(`Vision check unavailable (${e.message})`);
   }
 }
 
@@ -594,6 +611,9 @@ async function generateImage(promptIn, filename, conceptIn, onConceptRejected = 
   let prompt = promptIn;
   let visualConcept = conceptIn;
   const outputPath = path.join(OUTPUT_DIR, `${filename}.webp`);
+  // Rendered here and copied to OUTPUT_DIR only after QA passes, so a failed run
+  // never leaves an unchecked image there or removes the one a post already has.
+  const candidatePath = path.join(os.tmpdir(), `${filename}.unchecked.webp`);
   let lastError = null;
 
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -605,9 +625,9 @@ async function generateImage(promptIn, filename, conceptIn, onConceptRejected = 
       }
 
       const buffer = await fetchImageBuffer(prompt);
-      const optimizeResult = await optimizeImage(buffer, outputPath);
+      const optimizeResult = await optimizeImage(buffer, candidatePath);
 
-      const qa = await qaImage(outputPath, visualConcept);
+      const qa = await qaImage(candidatePath, visualConcept);
       if (!qa.pass) {
         lastError = new Error(`QA rejected: ${qa.reason}`);
         console.log(`              🚫 QA rejected (attempt ${attempt}): ${qa.reason}`);
@@ -626,7 +646,9 @@ async function generateImage(promptIn, filename, conceptIn, onConceptRejected = 
         }
         continue;
       }
-      console.log(`              🔍 QA passed${qa.reason === 'judge unavailable' ? ' (mechanical checks only)' : ''}`);
+      console.log(`              🔍 QA passed`);
+      fs.copyFileSync(candidatePath, outputPath);
+      fs.unlinkSync(candidatePath);
 
       return {
         path: `/images/generated/${filename}.webp`,
@@ -634,14 +656,16 @@ async function generateImage(promptIn, filename, conceptIn, onConceptRejected = 
         size: Math.round(optimizeResult.size / 1024)
       };
     } catch (e) {
+      if (e instanceof JudgeUnavailableError) {
+        console.log(`              📁 Unchecked image kept at ${candidatePath}`);
+        throw e;
+      }
       lastError = e;
       console.log(`              ⚠️  Attempt ${attempt} failed: ${(e.message || String(e)).substring(0, 80)}`);
     }
   }
 
-  // A rejected/partial image left on disk would read as "done" to the
-  // filesystem-derived state — remove it so the failure stays visible.
-  if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath);
+  if (fs.existsSync(candidatePath)) fs.unlinkSync(candidatePath);
   throw lastError || new Error('Image generation failed after retries');
 }
 
@@ -846,8 +870,13 @@ async function main() {
       }
     } catch (e) {
       const errorMsg = e.message || String(e);
-      console.log(`              ❌ Error: ${errorMsg.substring(0, 80)}`);
+      console.log(`              ❌ Error: ${errorMsg.substring(0, 160)}`);
       failed.push(filename);
+      // Every later post would pay for a render that cannot be checked.
+      if (e instanceof JudgeUnavailableError) {
+        console.log(`\n🛑 Stopping: no vision check, so ${remaining.length - count} remaining post(s) were not attempted.`);
+        break;
+      }
     }
 
     // Rate limit - 2 seconds between requests (OpenRouter is more generous)
@@ -865,7 +894,7 @@ async function main() {
   }
 
   if (failed.length > 0) {
-    console.log('\n❌ Failed this run (re-run to retry — no image on disk means it stays in the queue):');
+    console.log('\n❌ Failed this run (re-run by filename to retry):');
     failed.forEach(f => console.log(`   - ${f}`));
     process.exitCode = 1;
   }
