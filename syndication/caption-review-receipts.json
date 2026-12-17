@@ -253,6 +253,17 @@
         "readerContract": "08ae6e7e90333026b35034d503645644865e5be150413474f83129036f2ecd81",
         "referenceCaption": "3c60871667ef875c585d2ad568c2c91d875563b0e529a421e62d28e9ef429846"
       }
+    },
+    "blog/were-all-homer-now": {
+      "reviewedAt": "2026-12-17T20:31:19.557Z",
+      "reviewedBy": "Codex",
+      "hashes": {
+        "caption": "bb3bc0814cdb9af04fd22857fde3d539b123b82be7c1cf1b2a3ae8d1501f1921",
+        "source": "15bb9e6b79bb713e52f592194c9278b045b676065401bcf74cea9625a434d23d",
+        "voiceGuide": "009458279b9e0b6c3390bf69cb4b39afebf4c6a79ac34a64d89b091070524823",
+        "readerContract": "08ae6e7e90333026b35034d503645644865e5be150413474f83129036f2ecd81",
+        "referenceCaption": "3c60871667ef875c585d2ad568c2c91d875563b0e529a421e62d28e9ef429846"
+      }
     }
   }
 }

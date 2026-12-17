@@ -12557,6 +12557,42 @@
      "url": null
     }
    }
+  },
+  {
+   "id": "blog/were-all-homer-now",
+   "title": "We’re All Homer Now",
+   "url": "https://ninochavez.co/blog/were-all-homer-now",
+   "publishedAt": "2026-12-17",
+   "collection": "blog",
+   "words": 1732,
+   "cluster": "were-all-homer-now",
+   "tier": 2,
+   "routes": {
+    "substack": {
+     "mode": "full",
+     "state": "skip-manual",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    },
+    "linkedin": {
+     "mode": "teaser",
+     "state": "posted",
+     "caption": "captions/linkedin/blog--were-all-homer-now.md",
+     "postedAt": "2026-12-17",
+     "scheduledFor": null,
+     "url": "https://www.linkedin.com/feed/update/urn:li:activity:7539429084599234561/",
+     "firstCommentState": "posted",
+     "firstCommentText": "https://ninochavez.co/blog/were-all-homer-now"
+    },
+    "devto": {
+     "mode": "skip",
+     "state": "skip",
+     "postedAt": null,
+     "scheduledFor": null,
+     "url": null
+    }
+   }
   }
  ]
 }
